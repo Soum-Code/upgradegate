@@ -1,0 +1,412 @@
+{
+ "table": [
+  {
+   "label": "A",
+   "member": "expert",
+   "choice": "UpgradeGate",
+   "avgAll": 3,
+   "avgWithoutSelf": 3
+  },
+  {
+   "label": "B",
+   "member": "sceptic",
+   "choice": "UpgradeGate",
+   "avgAll": 1,
+   "avgWithoutSelf": 1
+  },
+  {
+   "label": "C",
+   "member": "engineer",
+   "choice": "UpgradeGate",
+   "avgAll": 2,
+   "avgWithoutSelf": 2
+  },
+  {
+   "label": "D",
+   "member": "hiring",
+   "choice": "1. UpgradeGate",
+   "avgAll": 4,
+   "avgWithoutSelf": 4
+  }
+ ],
+ "scores": [
+  {
+   "name": "UpgradeGate",
+   "total": 75,
+   "each": [
+    76,
+    76.5,
+    73,
+    74.5
+   ],
+   "avg": {
+    "industry": 8.75,
+    "hiring": 8.75,
+    "depth": 7.75,
+    "differentiation": 5,
+    "production": 8,
+    "feasibility": 7.25,
+    "research": 5.5,
+    "commercial": 5.75
+   }
+  },
+  {
+   "name": "ValidButWrong",
+   "total": 64,
+   "each": [
+    59.5,
+    68.5,
+    59.5,
+    68.5
+   ],
+   "avg": {
+    "industry": 7.5,
+    "hiring": 7,
+    "depth": 6,
+    "differentiation": 4.75,
+    "production": 6.75,
+    "feasibility": 6.5,
+    "research": 4.75,
+    "commercial": 6.5
+   }
+  },
+  {
+   "name": "AsOfProof",
+   "total": 62.88,
+   "each": [
+    63.5,
+    62.5,
+    56.5,
+    69
+   ],
+   "avg": {
+    "industry": 6.5,
+    "hiring": 5.5,
+    "depth": 6.75,
+    "differentiation": 5.75,
+    "production": 7.25,
+    "feasibility": 8.25,
+    "research": 4.5,
+    "commercial": 4.75
+   }
+  },
+  {
+   "name": "MuleQueue",
+   "total": 57.25,
+   "each": [
+    55,
+    59.5,
+    54,
+    60.5
+   ],
+   "avg": {
+    "industry": 6.5,
+    "hiring": 5.25,
+    "depth": 7,
+    "differentiation": 5.25,
+    "production": 5.5,
+    "feasibility": 4,
+    "research": 5.25,
+    "commercial": 6.5
+   }
+  },
+  {
+   "name": "TemplateParity",
+   "total": 57.13,
+   "each": [
+    53.5,
+    58,
+    59.5,
+    57.5
+   ],
+   "avg": {
+    "industry": 6,
+    "hiring": 4.75,
+    "depth": 5.75,
+    "differentiation": 6.75,
+    "production": 5.5,
+    "feasibility": 8.25,
+    "research": 3.75,
+    "commercial": 2.5
+   }
+  },
+  {
+   "name": "MemoryRollback",
+   "total": 56.88,
+   "each": [
+    57.5,
+    58.5,
+    53,
+    58.5
+   ],
+   "avg": {
+    "industry": 7,
+    "hiring": 5.25,
+    "depth": 6.25,
+    "differentiation": 6,
+    "production": 4,
+    "feasibility": 4.75,
+    "research": 6.5,
+    "commercial": 4
+   }
+  },
+  {
+   "name": "HinglishTurn",
+   "total": 56.38,
+   "each": [
+    49,
+    57,
+    56.5,
+    63
+   ],
+   "avg": {
+    "industry": 6.5,
+    "hiring": 4,
+    "depth": 6.25,
+    "differentiation": 7,
+    "production": 6.25,
+    "feasibility": 3.5,
+    "research": 5.25,
+    "commercial": 6.25
+   }
+  },
+  {
+   "name": "FraudDelay",
+   "total": 55.13,
+   "each": [
+    57,
+    58,
+    48,
+    57.5
+   ],
+   "avg": {
+    "industry": 6.25,
+    "hiring": 5,
+    "depth": 6.25,
+    "differentiation": 4.5,
+    "production": 4.75,
+    "feasibility": 7,
+    "research": 4.75,
+    "commercial": 4.75
+   }
+  },
+  {
+   "name": "VLA-ShipCheck",
+   "total": 52.38,
+   "each": [
+    49,
+    51.5,
+    51,
+    58
+   ],
+   "avg": {
+    "industry": 6.25,
+    "hiring": 3.25,
+    "depth": 8.25,
+    "differentiation": 6.5,
+    "production": 4.25,
+    "feasibility": 2,
+    "research": 6,
+    "commercial": 4
+   }
+  },
+  {
+   "name": "LatentShelf",
+   "total": 50.63,
+   "each": [
+    48.5,
+    51.5,
+    48.5,
+    54
+   ],
+   "avg": {
+    "industry": 5.5,
+    "hiring": 3.5,
+    "depth": 6.5,
+    "differentiation": 4.5,
+    "production": 5.25,
+    "feasibility": 5.75,
+    "research": 5,
+    "commercial": 5.25
+   }
+  }
+ ],
+ "final_choices": [
+  {
+   "m": "hiring",
+   "c": "UpgradeGate, built as a measured, narrowed tool, with a prior-art check before any build work",
+   "missed": "Nobody time-boxes a prior-art check before the first line of code, even though every answer concedes the novelty claim rests on excerpts and abstracts. Nobody ties the choice to the hiring evidence's experience bar (most India openings want 2-10+ years), so the ceiling for a student project is not discussed. Nobody addresses the 6 GB Docker limit or the roughly 10 GB of free RAM for the FastAPI and Docker deliverable, or the Kaggle T4 quota that the reruns would consume."
+  },
+  {
+   "m": "expert",
+   "c": "UpgradeGate, narrowed and pitched as a reproducible release-gate tool plus an independent measurement, not a new method. First read the preprint B cites and check whether it ships code covering engine changes and rerun noise. Then run a short pilot measuring rerun flips, discordance and tokens per second, and set the margin from that (likely 5 points, or 3 if discordance is near 10%). Use B's design with C's power criterion and first-hour noise check. Switch to AsOfProof if the pilot leaves most real changes undecided or the preprint's code already covers this scope.",
+   "missed": "1. Compute budget. About 1,300 items x 5 reruns x 6 configurations x roughly 200 tokens is near 8 million generated tokens. That is likely days on this laptop CPU, so batched T4 runs or fewer configurations must be planned first. No answer estimates this.\n2. The estimand. None defines whether the gate tests expected accuracy over reruns or one realised run, or how repeated runs of the same item are handled. Treating reruns as independent items would understate the error.\n3. How to build a true drop exactly at the margin from cached outputs. Reordering a finite pool does not simulate a fixed population effect; it needs a stated resampling or synthetic generator with realistic discordance.\n4. Repeated releases. Several upgrades that each pass at a 3-5 point margin can add up to a large regression unless a fixed reference baseline is kept.\n5. Sequential savings should be shown in GPU minutes under batching, not only in prompts. C touches on this only as a reason to switch.\n6. The project shows little of the agents and RAG skills reported in 76% of the Indian postings, and none says how to cover that gap."
+  },
+  {
+   "m": "engineer",
+   "c": "UpgradeGate (candidate 1), narrowed to a reproducible gate tool with no claim to a new method. Make the first step a pilot that measures rerun and run-level flips on the real setup and sizes the margin from them. If the flips are negligible or most verdicts come out undecided, drop the noise and sequential framing before building further, and reconsider AsOfProof.",
+   "missed": "1. Run-level noise: a per-item paired test on one baseline run and one candidate run cannot separate a run-wide shift (batch size, restart, engine state) from a real change. The unit of replication has to include repeated runs, and the error guarantee has to be checked against that, not only by reshuffling cached items.\n\n2. Agents and RAG: the brief says each appears in 76% of 209 Indian AI Engineer postings, and UpgradeGate shows neither. No answer weighed this gap for India hiring; D cites only the 46% evaluation figure. A small RAG or tool-call eval set as a gated workload, or an explicit statement that a second project covers it, would address it.\n\n3. Value of the sequential part: on 1-2B models a full fixed-size run is cheap, so a 25-40% saving in prompts may be worth only minutes (C touches this only as a change-my-mind condition). The pitch should rest on a three-way verdict with controlled error, with savings as a secondary result.\n\n4. The items come from a finite pool of different tasks with different metrics (GSM8K, MMLU-Pro, IFEval). The answers did not say how to pool them or handle the margin per task."
+  },
+  {
+   "m": "sceptic",
+   "c": "UpgradeGate, conditionally. Pitch it as a reproducible release-gate tool and independent measurement, not a new method. Before the full build, run a short pilot that (a) reads the preprint B cites and checks for usable code covering engine changes and rerun noise, (b) measures rerun flips under varied batching, and (c) sets the margin from the observed discordance rate. If the preprint already ships that tool, or most real changes stay undecided at a defensible margin, switch to a time-boxed TemplateParity probe, or to AsOfProof if it can find confirmed leaks in public pipelines.",
+   "missed": "1. Compute budget: nobody costed the runs. For example, 1,300 prompts x 6 configurations x 5 reruns x about 200 tokens is roughly 8 million generated tokens. That is days on a laptop CPU at around 20 tokens/s, so batched T4 inference or fewer reruns is needed.\n2. Unit of randomness: batch and engine noise can be correlated within a run. Shuffling prompts from a few cached runs treats items as independent and can understate error, so the design needs run-level replication or a clear statement that conclusions are conditional on the recorded runs.\n3. Verdict semantics: 'fail' could mean 'shown worse than the margin' or 'not shown non-inferior'. True drops between zero and the margin also need a defined expected verdict. No answer sets this out.\n4. Hiring fit: agents and RAG each appear in 76% of the 209 Indian AI Engineer postings, and UpgradeGate shows neither. No answer admits this gap or suggests a cheap remedy, such as one tool-calling or RAG task as a gated workload.\n5. The strongest case against the popular choice: if the fixed-size test is cheap on small models, sequential savings have little practical value. Only C touches on this. The lead result should then be the measured wrong-decision rate of naive gates on real serving changes, not prompts saved."
+  }
+ ],
+ "responses": [
+  {
+   "label": "A",
+   "key": "expert",
+   "choice": "UpgradeGate",
+   "runner_up": "AsOfProof",
+   "text": "**Choice: UpgradeGate, presented as a validated engineering tool, not a new statistical method.**\n\n**Why it beats AsOfProof.** It matches the strongest hiring signals: evaluation (18/31), LLMs (18), serving (9) and statistics (8). AsOfProof is easier to build, but its novelty claim has weakened. One search found [leakprobe](https://github.com/quantraunak/leakprobe) and [PAT](https://github.com/drmansouralmuwallad-png/pat-leakage-testing), which already perturb future data or availability times to detect leakage. SQL support and failure shrinking may remain open.\n\nUpgradeGate's statistics are not new either. [\"Pay Only for Disagreement\"](https://arxiv.org/pdf/2609.17560) certifies no-regression for model updates using time-uniform sequences, and [SOLD](https://arxiv.org/abs/2611.29416) makes sequential update decisions. I read only excerpts and an abstract; neither mentioned serving changes or rerun noise. That application is the contribution.\n\n**Smallest impressive version.** One 1-2B model, GSM8K plus an IFEval subset, and a llama.cpp FP16 baseline. Compare an identical rerun, a batch change, Q8, Q4, a broken template and a truncated context. Cache every output, repeat runs, then replay prompt orders through the gate. Fix a 3-point margin and 5% error rate beforehand. Ship a CLI, a CI example and a report.\n\n**Main table**\n- Rows: each change, plus synthetic regressions exactly at the margin.\n- Columns: accuracy difference with interval, rerun flip rate, pass/fail/undecided rates, median prompts, GPU minutes.\n- Baselines: fixed-size paired test, naive repeated peeking, simple accuracy threshold.\n\n**Success criteria (targets, not forecasts)**\n1. At a true 3-point loss, false passes are ≤5%, with a 95% upper bound ≤6%, over at least 2,000 independent simulated streams.\n2. On held-out identical reruns, false blocks are ≤5% **and** undecided results ≤20%, so the gate cannot win by abstaining.\n3. Median prompts are at least 25% below a fixed-size test with matched error and power, on changes not used for tuning. Report the cases where it saves nothing.\n\n**Likely interview failure.** \"You wrapped a known test around a toy model and detected faults you planted.\" Prevent this by leading with real quantisation and batch changes, separating them from injected faults, citing the prior work first, and publishing failures. Replays of one cached dataset are not independent experiments, so say so. The candidate should derive the stopping rule by hand, explain why peeking breaks ordinary p-values, and add one new change type unaided.\n\n**Biggest weakness.** External validity: a small model on two benchmarks says little about large production deployments. Small margins may also need more prompts than the benchmarks contain, leaving many results undecided.\n\n**What would change my mind**\n- An existing tool already gates engine and quantisation changes with sequential guarantees and rerun-noise handling.\n- A short pilot shows negligible rerun flips, removing the noise problem, or mostly undecided results at 3 points.\n- AsOfProof finds several maintainer-confirmed leaks in real public SQL pipelines that leakprobe and PAT miss. I would then switch."
+  },
+  {
+   "label": "B",
+   "key": "sceptic",
+   "choice": "UpgradeGate",
+   "runner_up": "AsOfProof",
+   "text": "**Choice: UpgradeGate, narrowed and with no claim to a new method.** It matches the strongest hiring signals: evaluation (18/31), LLMs (18/31), serving (9/31) and statistics (8/31). AsOfProof is more distinctive and easier to run, but SQL appears in 7/31, its core check is simple, and its headline recall would come from self-injected bugs.\n\n**Novelty warning (search excerpts, not full papers):** a [Research Square preprint](https://www.researchsquare.com/article/rs-10959650/v1) already covers anytime-valid non-inferiority for quantised LLM deployments. [Another paper](https://arxiv.org/pdf/2611.15671) measures engine, restart and batch noise. Pitch this as a reproducible tool and an independent measurement, and cite both.\n\n**Smallest impressive version**\n- One 1-2B model on a Kaggle T4, using GSM8K and an MMLU-Pro subset.\n- Baseline reruns under different batching, then three real changes: 4-bit quantisation, an engine swap and a broken chat template.\n- Cache every output. A CPU command replays the paired sequential test and returns pass, fail or undecided, with a CI exit code.\n- Preregister the margin. By my calculation, a 3-point margin with 20% of answers flipping needs about 1,370 prompts for 80% power (one-sided 5%). GSM8K's test set has about 1,319 (from memory), so start at 5 points (about 500).\n\n**Main result table**\nRows: baseline rerun, 4-bit, engine swap, broken template, and a synthetic drop exactly at the margin.\nColumns: accuracy change with interval, flip rate, rerun flip rate, verdict, prompts used, fixed-size prompts, and error rate against a naive threshold and a fixed-size paired test.\n\n**Success criteria**\n1. With the true drop set exactly at the margin, the 95% upper bound on wrong passes is at most 5% over 5,000 replays.\n2. With no true change, at least 80% pass and at most 5% are blocked within a preset prompt cap. Undecided counts as not passing.\n3. Median prompts are at least 25% below a fixed-size test of equal error and power, on a task not used for tuning. Report the 90th percentile too.\n\n**Likely interview failure**\n\"This is a known test wrapped around a toy model, and an agent wrote it.\" Prevent it by having the candidate re-derive the test by hand, explain one wrong verdict, and add a new change type unaided. Show the naive gate failing on the same cached outputs. Publish the result even if sequential testing saves little.\n\n**Biggest weakness**\nClose prior work, plus small-model results that may not transfer. Replays also reuse a finite prompt pool, so they validate the procedure, not behaviour on production traffic.\n\n**What would change my mind**\nSwitch to AsOfProof if either holds:\n- The preprint ships usable code that already covers engine changes and rerun noise.\n- A one-day pilot shows most real changes stay undecided at 5 points.\n\nThe case for AsOfProof also strengthens if it finds confirmed, previously unknown leaks in at least two public pipelines, or if the target roles are mainly data or ML platform."
+  },
+  {
+   "label": "C",
+   "key": "engineer",
+   "choice": "UpgradeGate",
+   "runner_up": "TemplateParity",
+   "text": "**Build UpgradeGate.** It hits the most demanded skills in your sample: evaluation, serving, latency/cost, monitoring and statistics. TemplateParity is more novel, but it shows less of these and may find no real bugs. AsOfProof drops further: one search surfaced tools that already perturb future data, such as [leakprobe](https://github.com/quantraunak/leakprobe), [futureleak](https://github.com/Ubaid0786/futureleak) and [PAT](https://github.com/drmansouralmuwallad-png/pat-leakage-testing).\n\nRerun noise itself is well studied ([Exact on Paper](https://arxiv.org/pdf/2611.29663), [noise sources](https://arxiv.org/pdf/2612.01085)). Claim only the decision tool. My searches showed no sequential serving-change gate, which does not prove none exists.\n\n**Smallest version**\n- One CLI comparing baseline and candidate outcomes per item: pass, fail or undecided.\n- A paired sequential non-inferiority test, margin fixed in advance.\n- llama.cpp on CPU and one T4 comparison; GSM8K and an MMLU-Pro subset; 1-3B models.\n- At least 5 recorded reruns per configuration, then thousands of offline replays.\n- A CI example that blocks a deliberately broken chat template.\n\nSize the margin first. By my estimate (from memory formulas, assuming 10% of items flip), a 2-point margin needs about 1,500 items at 80% power, more than GSM8K's test set (about 1,300, unverified). Use 3 points (about 700).\n\n**Main table**\n\n| Change | Full-data accuracy delta | Method | Pass / fail / undecided | Median items | GPU/CPU time |\n|---|---|---|---|---|---|\n\nRows: identical rerun, Q8, Q4, wrong template, truncation, engine swap. Methods: raw threshold, repeated peeking, fixed-size paired test, yours.\n\n**Success criteria** (held-out model and dataset)\n1. When the true drop equals the margin, false passes are at most 5% over 2,000 replays.\n2. On equivalent pairs, at least 80% pass and at most 2% fail, so \"always undecided\" cannot win.\n3. Median items are at most 60% of the fixed-size test at matched error and power. Drops of twice the margin are blocked at least 90% of the time.\n\n**Likely interview failure:** \"You wrapped a textbook test, and your noise is zero.\" Greedy single-request CPU runs may well be deterministic. Measure identical reruns in the first hour, varying batch size, parallel slots and request order. Report zero if it is zero. Be able to derive the test by hand, explain why peeking inflates errors, and show a simulation checking the error rate. Run some gates live, not only as replays.\n\n**Biggest weakness:** close prior work, so the value is careful measurement rather than a new method. Small-model findings may not transfer.\n\n**What would change my mind**\n- An existing tool that already does paired sequential gating for quantisation or engine changes.\n- A pilot showing the full fixed-size test takes only minutes, making savings pointless.\n- A two-day TemplateParity probe finding three or more differences that maintainers confirm as bugs. I would then switch."
+  },
+  {
+   "label": "D",
+   "key": "hiring",
+   "choice": "1. UpgradeGate",
+   "runner_up": "2. AsOfProof",
+   "text": "**Choice: UpgradeGate.** It matches the strongest demand signals in the evidence: ML/LLM evaluation (18 of 31 postings; an eval harness in 46% of 209 Indian AI Engineer postings), serving/inference (9), and latency or compute-cost ownership (9). It also uses statistics (8), Python (25), and Docker, and it can run on this laptop with small quantised models, using the Kaggle T4 only for larger ones. The runner-up, AsOfProof, has the better differentiation claim, but its main evidence is injected bugs, and its skill signal (SQL 7, data correctness) is weaker for the 2027 roles described.\n\n**Smallest version that would impress:** a CLI that compares two serving configs (for example GGUF Q8 vs Q4 in llama.cpp, or a template change) on a fixed paired set (GSM8K 300 items, IFEval 200 items). It runs a sequential paired non-inferiority test at alpha 0.05 and outputs pass, fail, or undecided, with a short report. No dashboard, no multi-engine support.\n\n**Main result table (targets, not yet measured):**\n\n| Metric | Target | Compared with |\n|---|---|---|\n| False-block rate, identical configs (200 reruns) | ≤ 5% | Fixed-size paired test, same N |\n| Missed-regression rate, held-out fault types and real quant pairs | ≤ 10% | Fixed-size test; paired bootstrap gate |\n| Prompts consumed | ≤ 60% of fixed-size | Fixed-size test at equal error rates |\n| Decision agreement across 3 reruns | ≥ 95% | Single-run decisions |\n\n**Three numeric success criteria (thresholds fixed before running):**\n1. Missed-regression rate ≤ 10% on regression families not used while tuning, including at least two real quantisation pairs. Injected faults alone do not count.\n2. False-block rate ≤ 5% on 200 same-config reruns, with undecided ≤ 20%. Reporting a high undecided rate cannot pass this.\n3. Prompts consumed ≤ 60% of the fixed-size test at equal error rates, across at least 3 config pairs.\n\n**Most likely interview failure:** it reads as a paired bootstrap gate (evalgate-style) with a sequential wrapper and no measured gain. Prevention: put the bootstrap and fixed-size baselines in the same table, show exactly where the sequential rule wins or loses, and be able to derive the alpha-spending and stopping rule on a whiteboard. Walk through every agent-written line before the interview.\n\n**Biggest weakness:** close prior work (arXiv 2612.01085, 2611.29416) and small-model transfer. Those facts come from the brief and are unverified. The mind-changer: a pilot on 2 real config pairs saving under 20% of prompts at equal error rates, or a search finding a tool that gates serving changes sequentially with rerun-noise decomposition. Either would move the choice to AsOfProof.\n\nNot checked: no web lookups, no files changed. Scores are judgement calls from the brief."
+  }
+ ],
+ "critiques": [
+  {
+   "m": "hiring",
+   "ranking": [
+    "B",
+    "C",
+    "A",
+    "D"
+   ],
+   "critiques": [
+    {
+     "response": "A",
+     "right": "Numeric criteria are strong and hard to game: undecided results are capped at 20% so the gate cannot win by abstaining, and the error-rate target uses an upper bound over simulated streams. It names the key validity problem that replays of one cached dataset are not independent experiments. It states the right mind-changers, and it admits small margins may need more prompts than the benchmarks contain.",
+     "wrong": "It never checks power. It does not compute whether a 3-point margin is reachable on GSM8K-sized sets, so the undecided-at-most-20% target may be unattainable and is left untested. Its novelty discussion of AsOfProof is clear, but it does not engage how close UpgradeGate's own prior work is beyond the abstracts it read."
+    },
+    {
+     "response": "B",
+     "right": "It is the only answer that actually derives sample size. Its figure of about 1,370 prompts for a 3-point margin at 20% discordance and 80% power matches the paired-variance formula. It then shows GSM8K's roughly 1,319 items force a 5-point start, which is a concrete feasibility check. It surfaces a closer prior-art preprint and advises pitching the work as a reproducible tool, not a new method. Criteria count undecided as not passing, and its mind-changers include a one-day pilot.",
+     "wrong": "Dropping to 5 points weakens the 'impressive' claim, and the choice of 5 is not tied to the success criteria. The GSM8K size is from memory and the preprint is a search excerpt, which the answer partly admits. The 5,000-replay bound is on a finite cached pool, so it validates the procedure rather than real traffic."
+    },
+    {
+     "response": "C",
+     "right": "It gives the same power arithmetic (about 1,500 items for 2 points and about 700 for 3 points at 10% flips), and the figures check out. It recommends measuring rerun noise first, since greedy CPU runs may be deterministic, which is the most practical early check. Criteria include a fail-rate cap on equivalent pairs and a detection requirement at twice the margin, which blocks the always-undecided gaming. Its interview failure mode is specific, and it argues for a runner-up choice.",
+     "wrong": "The 10% flip rate is an unmeasured assumption that drives the margin choice. It notes that 2 points exceeds GSM8K's size but does not resolve it. Its citations (Exact on Paper, noise sources) are unverified excerpts. The main table is a template with no numbers, so it is less concrete than it could be."
+    },
+    {
+     "response": "D",
+     "right": "Concise, and the choice is tied to the hiring-signal counts. Its interview failure ('reads as an evalgate-style bootstrap with a sequential wrapper') is sharp and realistic, with a clear prevention plan. It is honest that the prior-work facts come from the brief and are unverified. The mind-changer is a concrete pilot threshold (under 20% prompt saving).",
+     "wrong": "The smallest version uses 300 GSM8K and 200 IFEval items without any power check. At a 3-point margin with realistic discordance, 300 items will leave most verdicts undecided, which breaks its own criterion 2 (undecided at most 20%). The metrics table gives targets with no method for the missed-regression set, and the 95% decision-agreement target is loosely defined."
+    }
+   ]
+  },
+  {
+   "m": "expert",
+   "ranking": [
+    "B",
+    "C",
+    "A",
+    "D"
+   ],
+   "critiques": [
+    {
+     "response": "A",
+     "right": "Frames the project honestly as a validated tool, not a new statistical method. Cites extra prior work for both UpgradeGate and AsOfProof and says only excerpts were read. Criteria are strong: false passes at exactly the margin with an upper confidence bound, an undecided cap so abstaining cannot win, and savings at matched error and power on untuned changes. Separates real changes from injected faults and says replays of one cache are not independent experiments.",
+     "wrong": "Fixes a 3-point margin with no power calculation. At about 20% discordance that needs roughly 1,370 items, more than GSM8K's test set, so its own cap of 20% undecided could be unreachable; this appears only as a late caveat. An IFEval subset is smaller still. It misses the reported preprint on anytime-valid non-inferiority for quantised deployments, so 'that application is the contribution' may be overstated. No explicit power target for blocking clearly bad changes."
+    },
+    {
+     "response": "B",
+     "right": "The most decision-relevant novelty warning: a preprint reported to cover anytime-valid non-inferiority for quantised LLM deployments, plus a paper on engine, restart and batch noise. It lowers its claim accordingly and flags that it saw only excerpts. The sample-size arithmetic checks out (about 1,370 items at 3 points and 500 at 5 points with 20% flips), and it changes the margin to suit the data. Undecided counts as not passing, the false-pass bound is strict, and it reports the 90th percentile. The pilot-based switch rule is practical.",
+     "wrong": "With such close prior work, the case for still beating AsOfProof is thin, and it does not mention AsOfProof's own newer competitors. A 5-point margin is loose for a real release gate and it does not say so. There is no numeric target for catching real regressions, only for wrong passes at the margin. It does not warn that greedy reruns might show zero noise. The cited preprint is unverified here."
+    },
+    {
+     "response": "C",
+     "right": "Best practical insight: greedy single-request runs may be deterministic, so measure identical reruns in the first hour while varying batch size, slots and request order, and report zero if it is zero. The sample-size estimates are correct for 10% flips (about 1,500 at 2 points, 700 at 3). It is the only answer to add an explicit power criterion (block drops of twice the margin at least 90% of the time) and to ask whether savings matter if the full test takes minutes. Uses held-out model and dataset, and some live gates.",
+     "wrong": "Says its searches found no sequential serving-change gate, while B reports a preprint very close to that, so its novelty picture looks incomplete (it does hedge). The false-pass criterion has no confidence bound. The target of at most 60% of fixed-size items at matched power is ambitious and unsupported. The 10% flip assumption is optimistic; at 20% the 3-point design outgrows GSM8K. TemplateParity as runner-up is less well argued given its unknown bug yield."
+    },
+    {
+     "response": "D",
+     "right": "Clear, tightly scoped and easy to build on this laptop. Demands real quantisation pairs and held-out fault families, caps undecided results, and includes a paired-bootstrap baseline that answers the evalgate comparison directly. Honest that it did no searches and that the prior-work facts come from the brief.",
+     "wrong": "Never states a non-inferiority margin, so 'missed regression', 'false block' and the test itself are undefined. The sample is too small: 300 GSM8K items with 10% flips can only resolve about 4.5 points at 80% power, and more flips make it worse, so many results would be undecided. Two hundred reruns give a loose estimate of a 5% rate, and a few config pairs cannot support a 10% missed-regression claim. No test at the exact margin, and no added evidence on novelty. The table lists targets by metric rather than results by change."
+    }
+   ]
+  },
+  {
+   "m": "engineer",
+   "ranking": [
+    "B",
+    "C",
+    "A",
+    "D"
+   ],
+   "critiques": [
+    {
+     "response": "A",
+     "right": "Calls it an engineering tool, not a new method, and cites close prior work while saying only excerpts and abstracts were read. The main table is strong: rows exactly at the margin, naive-peeking and threshold baselines, and GPU minutes. Criterion 1 is the best-calibrated error test (at most 5% with an upper bound of 6%), and capping undecided results stops the gate winning by abstaining. It also says that replays of one cached dataset are not independent.",
+     "wrong": "It fixes a 3-point margin without estimating the sample size, so it only flags the risk of mostly undecided results instead of checking it. The identical-rerun criterion is trivially met if greedy reruns produce identical outputs, and A never says to check that first. The 25% saving does not name the effect sizes it applies to, and near the margin a sequential test may save nothing. The prior-work claims cannot be checked here."
+    },
+    {
+     "response": "B",
+     "right": "Surfaces the most decision-relevant prior work, a reported preprint on anytime-valid non-inferiority for quantised deployments, and narrows the claim to match. The sample-size arithmetic is correct (about 1,370 at 3 points with 20% flips, about 500 at 5 points, against about 1,319 GSM8K test items). The criteria are hard to game: errors at the exact margin, a minimum pass rate, undecided counted as not passing, and the saving measured on a held-out task with the 90th percentile. It is concise.",
+     "wrong": "Requiring the 95% upper bound on wrong passes to be at most 5% means a correctly calibrated 5% test would fail; only a conservative one passes. A 5-point margin is coarse for a release gate, and pooling GSM8K with MMLU-Pro would have relaxed the item limit. The preprint arguably removes most of the novelty, and B rests the choice on hiring signals without saying much about what is left. It does not check whether reruns differ at all on the chosen setup."
+    },
+    {
+     "response": "C",
+     "right": "Best practical insight: greedy single-request CPU runs may be deterministic, so measure rerun noise in the first hour and report zero if it is zero. The sample-size estimate is correct. The pass-at-least-80% and fail-at-most-2% criterion blocks an always-undecided gate, and the power check at twice the margin adds a second guard. It asks for some live gate runs, not only replays.",
+     "wrong": "A median of at most 60% of fixed-size items is an aggressive target with no scenario named, and it is likely to fail for drops near the margin. Claiming the project covers monitoring is a stretch for a pre-release gate. The TemplateParity runner-up is weakly argued, since C itself says it may find no bugs. Criterion 1 is a bare point estimate with no interval."
+    },
+    {
+     "response": "D",
+     "right": "Keeps scope tight, asks for bootstrap and fixed-size baselines in the same table, requires real quantisation pairs rather than only injected faults, and is honest that nothing was checked.",
+     "wrong": "It never states a non-inferiority margin or a regression effect size, so the test is undefined and 'missed-regression rate at most 10%' can be met by picking large faults. A fixed 300 GSM8K plus 200 IFEval items is far too few for small margins (about 700 or more at 3 points with 10% flips). 200 reruns give a wide interval around a 5% rate. 'Decision agreement across 3 reruns' is weak and easy to satisfy."
+    }
+   ]
+  },
+  {
+   "m": "sceptic",
+   "ranking": [
+    "B",
+    "C",
+    "A",
+    "D"
+   ],
+   "critiques": [
+    {
+     "response": "A",
+     "right": "Honest framing as a validated tool rather than a new method. It cites close statistical prior work and names two tools (leakprobe, PAT) that weaken AsOfProof. Its criteria are strong: false passes are tested exactly at the margin with an upper confidence bound, undecided results are capped so abstaining cannot win, and savings are measured on untuned changes. It admits that replays of one cached dataset are not independent experiments. The table separates real changes from synthetic regressions and includes a naive-peeking baseline.",
+     "wrong": "It fixes a 3-point margin without a power calculation, and only later admits that many results may be undecided. At 20% discordance, about 1,370 paired items are needed for 80% power, which is slightly more than GSM8K's test set. It says the serving application 'is the contribution', but B's cited preprint on anytime-valid non-inferiority for quantised LLMs would largely undercut that if it is as described. It treats negligible rerun flips as something that would change its mind, but does not make that the first check. It gives no compute budget."
+    },
+    {
+     "response": "B",
+     "right": "The most decision-relevant answer. It reports the closest threat to novelty, a preprint on anytime-valid non-inferiority for quantised LLM deployments, and narrows the claim to a reproducible tool plus independent measurement. Its sample-size arithmetic checks out: about 1,370 items at 3 points and about 500 at 5 points, with 20% flips. It changes the design accordingly. The criteria are hard to game: an upper bound on wrong passes, undecided counted as not passing, and the 90th percentile reported. Cached outputs with CPU replay suit the hardware. It also commits to publishing if savings are small.",
+     "wrong": "A 5-point margin is loose for a real release gate, and a senior engineer will challenge it; it needs a justification or a larger pooled item set. Requiring the 95% upper bound to be at most 5% forces a conservative test, which works against the 25% savings target, and this tension is not mentioned. The preprint was seen only in search excerpts, so its overlap is unverified. It does not warn that greedy single-request runs may show no rerun noise. It dismisses AsOfProof without mentioning the existing leak-perturbation tools."
+    },
+    {
+     "response": "C",
+     "right": "The best practical failure insight: greedy single-request CPU runs may be deterministic, so measure rerun noise in the first hour while varying batch size, slots and request order, and report zero if it is zero. Its power estimates are correct for 10% flips (about 1,500 items at 2 points, about 700 at 3). It adds a detection requirement at twice the margin, a held-out model and dataset, and some live gate runs. It asks whether savings matter if the full test takes only minutes. The TemplateParity probe is a concrete switch test.",
+     "wrong": "It says its searches showed no sequential serving-change gate, which B's preprint appears to contradict. The 10% flip rate is an assumption, and at 20% its 3-point plan needs about twice the items. Needing at most 60% of the fixed-size items at matched error and power is aggressive for an anytime-valid test and may fail for reasons unrelated to quality. The 5% false-pass criterion has no uncertainty bound. The scope of five reruns per configuration, two datasets, several models and two platforms is large for one session, and it gives no compute estimate."
+    },
+    {
+     "response": "D",
+     "right": "Clear and tightly scoped, with no dashboard or multi-engine support. It puts fixed-size and paired-bootstrap baselines in the same table, requires at least two real quantisation pairs so injected faults alone do not count, and caps undecided results. It is open about what it did not check, and it gives a numeric pilot threshold for switching.",
+     "wrong": "It never states a non-inferiority margin, so 'missed regression' and 'false block' are undefined; this is a basic flaw for this project. Its 300 GSM8K plus 200 IFEval items are underpowered for small margins: at 20% flips, 500 items support only about 5 points, and pooling two different tasks is not justified. Using 200 same-config reruns implies about 100,000 generations if done live, and could be trivially identical if decoding is deterministic. The main table is a list of targets rather than results per serving change. It adds no prior work beyond the brief and does not raise the zero-noise risk."
+    }
+   ]
+  }
+ ]
+}
