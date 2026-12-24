@@ -1,0 +1,83 @@
+"""Decide whether a serving change costs more accuracy than an agreed margin.
+
+Items are paired: loss = baseline score - candidate score, in [-1, 1]. Two bets run side by side:
+
+* PASS evidence bets against "the true loss is at least the margin".
+* FAIL evidence bets against "the true loss is at most the margin".
+
+Under its null each bet is a nonnegative supermartingale starting at 1, so by Ville's inequality it reaches 1/alpha
+with probability at most alpha however often it is checked. Items must be in random order.
+"""
+
+from dataclasses import dataclass
+
+import numpy as np
+from scipy import stats
+
+BETS = np.linspace(0.05, 0.95, 19)  # fractions of the largest bet that keeps wealth positive
+
+
+@dataclass(frozen=True)
+class Decision:
+    verdict: str  # PASS, FAIL or UNDECIDED
+    items_used: int
+    observed_loss: float  # over the items used
+    pass_evidence: float  # wealth at the stopping point; 1/alpha is needed
+    fail_evidence: float
+
+
+def wealth(payoff: np.ndarray, largest_loss: float) -> np.ndarray:
+    """Average wealth over a fixed grid of bets after each item. largest_loss is the worst possible payoff, as > 0."""
+    logs = np.cumsum(np.log1p(np.outer(BETS / largest_loss, payoff)), axis=1)
+    peak = logs.max(axis=0)
+    return np.exp(np.minimum(peak, 700)) * np.exp(logs - peak).mean(axis=0)
+
+
+def decide(baseline: np.ndarray, candidate: np.ndarray, margin: float, alpha: float = 0.05) -> Decision:
+    """Walk through paired scores in order and stop at the first decisive item."""
+    baseline, candidate = np.asarray(baseline, float), np.asarray(candidate, float)
+    if baseline.shape != candidate.shape or baseline.ndim != 1 or not len(baseline):
+        raise ValueError("baseline and candidate must be non-empty 1-D arrays of equal length")
+    if not (0 < margin < 1 and 0 < alpha < 1):
+        raise ValueError("margin and alpha must be between 0 and 1")
+    scores = np.concatenate([baseline, candidate])
+    if not (np.isfinite(scores).all() and scores.min() >= 0 and scores.max() <= 1):
+        raise ValueError("scores must be between 0 and 1")
+    loss = baseline - candidate
+    passing = wealth(margin - loss, 1 - margin)
+    failing = wealth(loss - margin, 1 + margin)
+    decisive = np.flatnonzero((passing >= 1 / alpha) | (failing >= 1 / alpha))
+    stop = int(decisive[0]) if len(decisive) else len(loss) - 1
+    verdict = "UNDECIDED"
+    if len(decisive):
+        verdict = "PASS" if passing[stop] >= failing[stop] else "FAIL"
+    return Decision(verdict, stop + 1, float(loss[: stop + 1].mean()), float(passing[stop]), float(failing[stop]))
+
+
+@dataclass(frozen=True)
+class Noise:
+    runs: int
+    items: int
+    flip_rate: float  # chance that two reruns grade the same item differently
+    accuracy_range: float  # highest minus lowest run accuracy
+    shared_shift_p: float  # Cochran's Q: small means whole runs move together, not just single items
+
+
+def rerun_noise(runs: np.ndarray) -> Noise:
+    """Measure disagreement between reruns of one unchanged setup. runs has shape (runs, items) with 0/1 scores."""
+    runs = np.asarray(runs, float)
+    if runs.ndim != 2 or runs.shape[0] < 2 or not runs.shape[1] or not np.isin(runs, (0, 1)).all():
+        raise ValueError("need at least two runs of 0/1 scores")
+    k, n = runs.shape
+    right = runs.sum(axis=0)
+    flip_rate = float((2 * right * (k - right)).sum() / (k * (k - 1) * n))
+    spread = (right * (k - right)).sum()
+    totals = runs.sum(axis=1)
+    q = k * (k - 1) * ((totals - totals.mean()) ** 2).sum() / spread if spread else 0.0
+    return Noise(k, n, flip_rate, float(np.ptp(totals) / n), float(stats.chi2.sf(q, k - 1)))
+
+
+def items_needed(margin: float, disagreement: float, alpha: float = 0.05, power: float = 0.8) -> int:
+    """Items a fixed-size paired test needs to pass a harmless change that alters `disagreement` of the grades."""
+    z = stats.norm.ppf(1 - alpha) + stats.norm.ppf(power)
+    return int(np.ceil(z**2 * disagreement / margin**2))

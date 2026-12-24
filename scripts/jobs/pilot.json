@@ -1,0 +1,12 @@
+{
+  "timeout_s": 3000,
+  "install": [["vllm"]],
+  "setups": [
+    {"name": "vllm-fp16", "engine": "vllm", "model": "Qwen/Qwen2.5-1.5B-Instruct",
+     "tasks": {"gsm8k": {"n": 300, "max_tokens": 400}, "squad": {"n": 300, "max_tokens": 32}},
+     "runs": [{"id": "a", "order": 1}, {"id": "a2", "order": 1}, {"id": "b", "order": 2}, {"id": "b8", "order": 1, "batch": 8}]},
+    {"name": "hf-fp16", "engine": "hf", "model": "Qwen/Qwen2.5-1.5B-Instruct",
+     "tasks": {"gsm8k": {"n": 300, "max_tokens": 400}, "squad": {"n": 300, "max_tokens": 32}},
+     "runs": [{"id": "a", "order": 1, "batch": 32}, {"id": "a2", "order": 1, "batch": 32}, {"id": "b", "order": 2, "batch": 32}]}
+  ]
+}
