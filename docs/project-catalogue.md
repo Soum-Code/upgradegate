@@ -1044,9 +1044,12 @@ All four council members chose it independently, and it leads on hiring relevanc
 statistics in 8. One project covers all four. ValidButWrong covers less of the serving side, AsOfProof has more direct
 competitors than first thought, and MuleQueue depends on data that may not be usable.
 
-**Technical contribution:** release decisions when serving is *noisy*. The closest preprint assumes identical answers on every
-rerun. UpgradeGate measures that noise, tests what it does to the error guarantee, and spreads items over restarts to limit it.
-It uses known statistics and does not claim a new method.
+**Technical contribution:** a reproducible release gate, and an independent comparison with simpler tests. It also measures
+rerun noise, which the closest preprint assumes away. It uses known statistics and does not claim a new method.
+
+**Update after building it (25 December 2026):** I recommended this mainly because serving is noisy. In my own runs the noise
+was small: vLLM restarts changed 0.8% of GSM8K grades and no SQuAD grades. The clearest result was a hidden default instead:
+Transformers applied the model's published repetition penalty and lost 4.6 points on GSM8K. See the [README](../README.md).
 
 **Limitations:** results from small models may not carry over to large production systems, it needs answers that can be graded
 automatically, and it does not show agent-building skill. A second project should cover that.
@@ -1061,7 +1064,7 @@ automatically, and it does not show agent-building skill. A second project shoul
 | Measurable? | Yes: error rates, items needed and verdict agreement. |
 | Defensible? | Yes, if presented as a tool and a measurement, not a new method. |
 | Buildable alone? | Yes. The core and its tests already run on the laptop. |
-| Likely interview attack | "You wrapped a known test around a small model." Answer with the noise results and the cases where simpler tests win. |
+| Likely interview attack | "You wrapped a known test around a small model." Answer with the hidden-default result and the cases where simpler tests win. |
 
 ## 7. Sources and evidence
 

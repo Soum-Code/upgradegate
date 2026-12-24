@@ -1,0 +1,11 @@
+{
+ "packages": {
+  "datasets": "4.8.5",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2"
+ },
+ "gpus": [
+  "Tesla T4, 580.178.04",
+  "Tesla T4, 580.178.04"
+ ]
+}

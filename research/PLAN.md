@@ -1,6 +1,6 @@
 # UpgradeGate: working plan
 
-Saved 2026-12-24. Nothing is built or measured yet.
+Saved 2026-12-24, updated 2026-12-25. Built and measured; results are in `README.md` and `results/`.
 
 ## Decision
 
@@ -35,14 +35,16 @@ Baselines: raw threshold, repeated peeking with an ordinary test, fixed-size pai
 Targets: false passes at a true drop equal to the margin <= 5%; on equivalent pairs >= 80% PASS and <= 5% FAIL;
 median items >= 25% below a fixed-size test with matched error and power. Report misses as misses.
 
-## Next steps
+## Status on 2026-12-25
 
-1. Read the closest work and look for usable code: researchsquare.com/article/rs-10959650/v1 (anytime-valid
-   non-inferiority for quantised LLMs), arXiv 2611.15671, 2609.17560, 2611.29663, 2612.01085, 2611.29416, evalgate.
-   If one already ships this tool, narrow the scope or switch to AsOfProof (neighbours: leakprobe, futureleak, PAT).
-2. Pilot: rerun flips, disagreement rate and tokens per second on a small model. Fix the margin from it.
-3. Build the gate, CLI and tests; check error rates by simulation.
-4. Real runs on Kaggle: rerun, batch change, Q8, Q4, engine swap, broken template.
-5. Benchmark table, README, Docker, CI. The CI workflow push needs the user to run
-   `gh auth refresh -h github.com -s workflow`.
-6. Write the catalogue. Review, then push.
+Done: prior-work check, pilot, gate, command line, simulation, protocol, full Kaggle runs, analysis, README, catalogue.
+
+Targets:
+
+- False passes at a true drop equal to the margin: 3.3-3.9% without run-level noise (met). With a 2-point shared run
+  shift: 15.3% with one run, 5.8% with five restarts, 5.0% with ten (missed below ten restarts).
+- Equivalent pairs: at least 89% PASS and at most 0.2% FAIL (met).
+- Median items against a fixed-size test with matched power: 59% fewer at 12% disagreement (met), 22% fewer at 20% (missed).
+
+Not done: an agent or tool-call workload (rule 6 is only partly met by SQuAD), larger models, other GPUs, Docker (not needed
+for a small Python package).

@@ -1,0 +1,622 @@
+{
+ "settings": {
+  "baseline": "vllm-fp16",
+  "margin": 0.05,
+  "alpha": 0.05,
+  "orders": 1000
+ },
+ "baseline": [
+  {
+   "task": "gsm8k",
+   "run_accuracy": [
+    0.7331,
+    0.7309,
+    0.7301,
+    0.7309,
+    0.7324
+   ],
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1319,
+    "flip_rate": 0.007733131159969674,
+    "accuracy_range": 0.003032600454890068,
+    "shared_shift_p": 0.7141310343524253
+   }
+  },
+  {
+   "task": "squad",
+   "run_accuracy": [
+    0.8473,
+    0.8473,
+    0.8473,
+    0.8473,
+    0.8473
+   ],
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0,
+    "accuracy_range": 0.0,
+    "shared_shift_p": 1.0
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "setup": "hf-default",
+   "task": "gsm8k",
+   "items": 1319,
+   "runs": 2,
+   "accuracy": 0.6853677028051555,
+   "baseline_accuracy": 0.7314632297194844,
+   "change": -0.046095526914329034,
+   "change_95": [
+    -0.06914518574677786,
+    -0.02342683851402578
+   ],
+   "grades_changed": 0.19484457922668688,
+   "gate": {
+    "verdict": "UNDECIDED",
+    "items_used": 1319,
+    "observed_loss": 0.04624715693707354,
+    "pass_evidence": 0.07629698864705337,
+    "fail_evidence": 0.04458836042407392
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.025,
+     "FAIL": 0.02,
+     "UNDECIDED": 0.955,
+     "median_items": 1319
+    },
+    "group_sequential": {
+     "PASS": 0.001,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.999,
+     "median_items": 1319
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 1.0,
+     "median_items": 1319
+    }
+   },
+   "rerun_noise": {
+    "runs": 2,
+    "items": 1319,
+    "flip_rate": 0.022744503411675512,
+    "accuracy_range": 0.004548900682335102,
+    "shared_shift_p": 0.273321678292295
+   }
+  },
+  {
+   "setup": "hf-no-penalty",
+   "task": "gsm8k",
+   "items": 1319,
+   "runs": 2,
+   "accuracy": 0.7297194844579227,
+   "baseline_accuracy": 0.7314632297194844,
+   "change": -0.001743745261561789,
+   "change_95": [
+    -0.0059893858984078835,
+    0.0021228203184230476
+   ],
+   "grades_changed": 0.01061410159211524,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 90,
+    "observed_loss": 0.0,
+    "pass_evidence": 20.587236060579396,
+    "fail_evidence": 0.21433447720970847
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 90
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 264
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1319
+    }
+   },
+   "rerun_noise": {
+    "runs": 2,
+    "items": 1319,
+    "flip_rate": 0.006823351023502654,
+    "accuracy_range": 0.000758150113722517,
+    "shared_shift_p": 0.7388826803635273
+   }
+  },
+  {
+   "setup": "vllm-awq4",
+   "task": "gsm8k",
+   "items": 1319,
+   "runs": 5,
+   "accuracy": 0.6800606520090978,
+   "baseline_accuracy": 0.7314632297194844,
+   "change": -0.05140257771038666,
+   "change_95": [
+    -0.0749090219863533,
+    -0.027748294162244124
+   ],
+   "grades_changed": 0.20773313115996966,
+   "gate": {
+    "verdict": "UNDECIDED",
+    "items_used": 1319,
+    "observed_loss": 0.050037907505686124,
+    "pass_evidence": 0.04899078498839495,
+    "fail_evidence": 0.057780620343078154
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.026,
+     "FAIL": 0.026,
+     "UNDECIDED": 0.948,
+     "median_items": 1319
+    },
+    "group_sequential": {
+     "PASS": 0.001,
+     "FAIL": 0.002,
+     "UNDECIDED": 0.997,
+     "median_items": 1319
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 1.0,
+     "median_items": 1319
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1319,
+    "flip_rate": 0.0313874147081122,
+    "accuracy_range": 0.014404852160727824,
+    "shared_shift_p": 0.03654961743250217
+   }
+  },
+  {
+   "setup": "vllm-cap-200",
+   "task": "gsm8k",
+   "items": 1319,
+   "runs": 5,
+   "accuracy": 0.34450341167551174,
+   "baseline_accuracy": 0.7314632297194844,
+   "change": -0.38695981804397267,
+   "change_95": [
+    -0.41410538286580745,
+    -0.3601213040181956
+   ],
+   "grades_changed": 0.39423805913570886,
+   "gate": {
+    "verdict": "FAIL",
+    "items_used": 31,
+    "observed_loss": 0.2903225806451613,
+    "pass_evidence": 0.09285432953029353,
+    "fail_evidence": 28.37032821550344
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 20
+    },
+    "group_sequential": {
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 264
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1319
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1319,
+    "flip_rate": 0.006368460955269144,
+    "accuracy_range": 0.002274450341167551,
+    "shared_shift_p": 0.8717875394716694
+   }
+  },
+  {
+   "setup": "vllm-int8",
+   "task": "gsm8k",
+   "items": 1319,
+   "runs": 5,
+   "accuracy": 0.7237300985595148,
+   "baseline_accuracy": 0.7314632297194844,
+   "change": -0.007733131159969674,
+   "change_95": [
+    -0.01819560272934041,
+    0.0021228203184230484
+   ],
+   "grades_changed": 0.052312357846853674,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 142,
+    "observed_loss": -0.014084507042253521,
+    "pass_evidence": 26.819429800750296,
+    "fail_evidence": 0.08630371671339518
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 195
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 528
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1319
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1319,
+    "flip_rate": 0.0221379833206975,
+    "accuracy_range": 0.0075815011372251705,
+    "shared_shift_p": 0.34662757425292834
+   }
+  },
+  {
+   "setup": "vllm-no-template",
+   "task": "gsm8k",
+   "items": 1319,
+   "runs": 5,
+   "accuracy": 0.6940106141015921,
+   "baseline_accuracy": 0.7314632297194844,
+   "change": -0.03745261561789234,
+   "change_95": [
+    -0.05943896891584534,
+    -0.015314632297194843
+   ],
+   "grades_changed": 0.17816527672479152,
+   "gate": {
+    "verdict": "UNDECIDED",
+    "items_used": 1319,
+    "observed_loss": 0.037149355572403335,
+    "pass_evidence": 0.22734209430196847,
+    "fail_evidence": 0.02211429096814916
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.068,
+     "FAIL": 0.012,
+     "UNDECIDED": 0.92,
+     "median_items": 1319
+    },
+    "group_sequential": {
+     "PASS": 0.034,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.966,
+     "median_items": 1319
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 1.0,
+     "median_items": 1319
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1319,
+    "flip_rate": 0.006974981046247157,
+    "accuracy_range": 0.003032600454890068,
+    "shared_shift_p": 0.7357588823428847
+   }
+  },
+  {
+   "setup": "hf-default",
+   "task": "squad",
+   "items": 1500,
+   "runs": 2,
+   "accuracy": 0.826,
+   "baseline_accuracy": 0.8473333333333334,
+   "change": -0.021333333333333333,
+   "change_95": [
+    -0.031,
+    -0.012
+   ],
+   "grades_changed": 0.037333333333333336,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 291,
+    "observed_loss": 0.010309278350515464,
+    "pass_evidence": 20.34274101044399,
+    "fail_evidence": 0.06406703607797855
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 355
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 600
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 2,
+    "items": 1500,
+    "flip_rate": 0.0013333333333333333,
+    "accuracy_range": 0.0,
+    "shared_shift_p": 1.0
+   }
+  },
+  {
+   "setup": "hf-no-penalty",
+   "task": "squad",
+   "items": 1500,
+   "runs": 2,
+   "accuracy": 0.8476666666666667,
+   "baseline_accuracy": 0.8473333333333334,
+   "change": 0.0003333333333333333,
+   "change_95": [
+    0.0,
+    0.001
+   ],
+   "grades_changed": 0.0006666666666666666,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 90,
+    "observed_loss": 0.0,
+    "pass_evidence": 20.587236060579396,
+    "fail_evidence": 0.21433447720970847
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 90
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 300
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 2,
+    "items": 1500,
+    "flip_rate": 0.0006666666666666666,
+    "accuracy_range": 0.0006666666666666666,
+    "shared_shift_p": 0.31731050786291115
+   }
+  },
+  {
+   "setup": "vllm-awq4",
+   "task": "squad",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.8042666666666667,
+   "baseline_accuracy": 0.8473333333333334,
+   "change": -0.04306666666666666,
+   "change_95": [
+    -0.05987,
+    -0.025866666666666666
+   ],
+   "grades_changed": 0.114,
+   "gate": {
+    "verdict": "UNDECIDED",
+    "items_used": 1500,
+    "observed_loss": 0.043333333333333335,
+    "pass_evidence": 0.16752361395073034,
+    "fail_evidence": 0.0393397965233007
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.039,
+     "FAIL": 0.013,
+     "UNDECIDED": 0.948,
+     "median_items": 1500
+    },
+    "group_sequential": {
+     "PASS": 0.016,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.984,
+     "median_items": 1500
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 1.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0005333333333333334,
+    "accuracy_range": 0.0006666666666666666,
+    "shared_shift_p": 0.5578254003710748
+   }
+  },
+  {
+   "setup": "vllm-cap-200",
+   "task": "squad",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.8473333333333334,
+   "baseline_accuracy": 0.8473333333333334,
+   "change": 0.0,
+   "change_95": [
+    0.0,
+    0.0
+   ],
+   "grades_changed": 0.0,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 90,
+    "observed_loss": 0.0,
+    "pass_evidence": 20.587236060579396,
+    "fail_evidence": 0.21433447720970847
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 90
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 300
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0,
+    "accuracy_range": 0.0,
+    "shared_shift_p": 1.0
+   }
+  },
+  {
+   "setup": "vllm-int8",
+   "task": "squad",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.8501333333333333,
+   "baseline_accuracy": 0.8473333333333334,
+   "change": 0.0028,
+   "change_95": [
+    -0.0018666666666666666,
+    0.008
+   ],
+   "grades_changed": 0.009333333333333334,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 61,
+    "observed_loss": -0.03278688524590164,
+    "pass_evidence": 20.363979567365103,
+    "fail_evidence": 0.1712396166811856
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 90
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 300
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0002666666666666667,
+    "accuracy_range": 0.0006666666666666666,
+    "shared_shift_p": 0.40600584970983794
+   }
+  },
+  {
+   "setup": "vllm-no-template",
+   "task": "squad",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.7576,
+   "baseline_accuracy": 0.8473333333333334,
+   "change": -0.08973333333333333,
+   "change_95": [
+    -0.11186666666666667,
+    -0.068
+   ],
+   "grades_changed": 0.19333333333333333,
+   "gate": {
+    "verdict": "FAIL",
+    "items_used": 826,
+    "observed_loss": 0.09564164648910412,
+    "pass_evidence": 0.0061855582896285614,
+    "fail_evidence": 20.04660206356063
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.005,
+     "FAIL": 0.995,
+     "UNDECIDED": 0.0,
+     "median_items": 782
+    },
+    "group_sequential": {
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 900
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0014666666666666667,
+    "accuracy_range": 0.002,
+    "shared_shift_p": 0.31644250148024816
+   }
+  }
+ ]
+}

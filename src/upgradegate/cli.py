@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+from glob import glob
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,8 @@ BAD_INPUT = 3
 
 def read_runs(paths: list[Path]) -> tuple[list[str], np.ndarray]:
     """Read JSONL files of {"id", "correct"} rows into sorted ids and a (runs, items) score matrix."""
+    # PowerShell passes wildcards through unexpanded
+    paths = [Path(match) for path in paths for match in sorted(glob(str(path))) or [path]]
     runs = []
     for path in paths:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -83,10 +86,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--alpha", type=float, default=0.05)
     p.add_argument("--power", type=float, default=0.8)
     p.set_defaults(run=plan)
-    args = parser.parse_args(argv)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as stop:  # argparse exits with 2, which means UNDECIDED here
+        return BAD_INPUT if stop.code else 0
     try:
         return args.run(args)
-    except (ValueError, KeyError, OSError) as error:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError) as error:
         print(f"error: {error!r}", file=sys.stderr)
         return BAD_INPUT
 
