@@ -88,6 +88,9 @@ def hf_engine(setup: dict):
 
     tok = AutoTokenizer.from_pretrained(setup["model"], padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(setup["model"], torch_dtype=torch.float16, device_map="cuda:0")
+    if "repetition_penalty" in setup:  # otherwise generate() silently applies the model's own default
+        model.generation_config.repetition_penalty = setup["repetition_penalty"]
+    print(f"[{setup['name']}] repetition penalty {model.generation_config.repetition_penalty}", flush=True)
 
     def generate(prompts: list[str], max_tokens: int, batch: int) -> list[tuple[str, int]]:
         texts: list[tuple[str, int]] = []
@@ -185,6 +188,7 @@ def main() -> None:
                 del running[gpu]
         time.sleep(2)
     print("FAILED", failed, flush=True)
+    sys.exit(bool(failed))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,100 @@
+{
+ "timeout_s": 21600,
+ "install": [
+  [
+   "transformers==5.20.2"
+  ]
+ ],
+ "setups": [
+  {
+   "name": "hf-default",
+   "engine": "hf",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "runs": [
+    {
+     "id": "r1",
+     "order": 1,
+     "batch": 64
+    }
+   ]
+  },
+  {
+   "name": "hf-no-penalty",
+   "engine": "hf",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "repetition_penalty": 1.0,
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "runs": [
+    {
+     "id": "r1",
+     "order": 1,
+     "batch": 64
+    }
+   ]
+  },
+  {
+   "name": "hf-default",
+   "engine": "hf",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "runs": [
+    {
+     "id": "r2",
+     "order": 2,
+     "batch": 64
+    }
+   ]
+  },
+  {
+   "name": "hf-no-penalty",
+   "engine": "hf",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "repetition_penalty": 1.0,
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "runs": [
+    {
+     "id": "r2",
+     "order": 2,
+     "batch": 64
+    }
+   ]
+  }
+ ]
+}

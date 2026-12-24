@@ -1,0 +1,540 @@
+{
+ "timeout_s": 21600,
+ "install": [
+  [
+   "vllm"
+  ]
+ ],
+ "setups": [
+  {
+   "name": "vllm-fp16",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r1",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "name": "vllm-int8",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8",
+   "runs": [
+    {
+     "id": "r1",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "name": "vllm-awq4",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+   "runs": [
+    {
+     "id": "r1",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "name": "vllm-no-template",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "template": "missing",
+   "runs": [
+    {
+     "id": "r1",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "name": "vllm-cap-200",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 200
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r1",
+     "order": 1
+    }
+   ]
+  },
+  {
+   "name": "vllm-fp16",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r2",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "name": "vllm-int8",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8",
+   "runs": [
+    {
+     "id": "r2",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "name": "vllm-awq4",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+   "runs": [
+    {
+     "id": "r2",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "name": "vllm-no-template",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "template": "missing",
+   "runs": [
+    {
+     "id": "r2",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "name": "vllm-cap-200",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 200
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r2",
+     "order": 2
+    }
+   ]
+  },
+  {
+   "name": "vllm-fp16",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r3",
+     "order": 3
+    }
+   ]
+  },
+  {
+   "name": "vllm-int8",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8",
+   "runs": [
+    {
+     "id": "r3",
+     "order": 3
+    }
+   ]
+  },
+  {
+   "name": "vllm-awq4",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+   "runs": [
+    {
+     "id": "r3",
+     "order": 3
+    }
+   ]
+  },
+  {
+   "name": "vllm-no-template",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "template": "missing",
+   "runs": [
+    {
+     "id": "r3",
+     "order": 3
+    }
+   ]
+  },
+  {
+   "name": "vllm-cap-200",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 200
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r3",
+     "order": 3
+    }
+   ]
+  },
+  {
+   "name": "vllm-fp16",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r4",
+     "order": 4
+    }
+   ]
+  },
+  {
+   "name": "vllm-int8",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8",
+   "runs": [
+    {
+     "id": "r4",
+     "order": 4
+    }
+   ]
+  },
+  {
+   "name": "vllm-awq4",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+   "runs": [
+    {
+     "id": "r4",
+     "order": 4
+    }
+   ]
+  },
+  {
+   "name": "vllm-no-template",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "template": "missing",
+   "runs": [
+    {
+     "id": "r4",
+     "order": 4
+    }
+   ]
+  },
+  {
+   "name": "vllm-cap-200",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 200
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r4",
+     "order": 4
+    }
+   ]
+  },
+  {
+   "name": "vllm-fp16",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r5",
+     "order": 5
+    }
+   ]
+  },
+  {
+   "name": "vllm-int8",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8",
+   "runs": [
+    {
+     "id": "r5",
+     "order": 5
+    }
+   ]
+  },
+  {
+   "name": "vllm-awq4",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-AWQ",
+   "runs": [
+    {
+     "id": "r5",
+     "order": 5
+    }
+   ]
+  },
+  {
+   "name": "vllm-no-template",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "template": "missing",
+   "runs": [
+    {
+     "id": "r5",
+     "order": 5
+    }
+   ]
+  },
+  {
+   "name": "vllm-cap-200",
+   "engine": "vllm",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 200
+    },
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "runs": [
+    {
+     "id": "r5",
+     "order": 5
+    }
+   ]
+  }
+ ]
+}
