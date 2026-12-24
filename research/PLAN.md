@@ -16,7 +16,7 @@ Claim a reproducible tool and an independent measurement, **not a new statistica
 - Build autonomously; no approval needed for the build, project installs or free cloud GPUs (Kaggle, private notebooks).
 - Commit and push every change. Repo: private `Soum-Code/upgradegate`. Do not make it public without asking.
 - No paid services. Resume after usage limits reset.
-- Also owed: the seven-section project catalogue (60 ideas, 64 trends, 33 opened postings are in `raw_research.json`).
+- Done: seven-section catalogue in `docs/project-catalogue.md` (60 ideas, 51 trends, 33 opened postings are in `raw_research.json`).
 - Slow commands: split into independent parallel parts; measurement scripts about a minute where reliable.
 
 ## Design rules from the council
