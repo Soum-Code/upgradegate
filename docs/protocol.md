@@ -30,3 +30,29 @@ in the model's published settings, which Transformers applies by default.
 - rerun noise of each setup
 
 Setups that fail to run are reported as failed. All results are reported, including those that favour simpler tests.
+
+# Second round: tool calls and a 7B model
+
+Written on 25 December 2026, after the first round and a second pilot, and before the second full runs.
+
+**Known from the pilot** (100 GSM8K, 100 SQuAD and 200 tool-call items, one run): the 7B model scored 82-84% on GSM8K, 93% on
+SQuAD and 79-81% on tool calls at 16, 8 and 4 bits. On the 1.5B model, a repetition penalty of 1.1 lowered tool calls from
+70.5% to 64.5%.
+
+**Same as before:** margin 5 points, alpha 5%, item order seed 0, five process starts per setup, the same GSM8K and SQuAD items,
+the same analysis and the same reporting rules.
+
+**New**
+
+- Tool calls: 1,500 single-turn questions from the Berkeley Function Calling Leaderboard, sampled with seed 0. A reply is correct
+  when it makes exactly the expected calls with accepted arguments. The grader is a simplified version of the official one, so
+  scores are not leaderboard scores. It rejects the published answer for 3 of 2,306 questions; this affects every setup equally.
+- Model: Qwen2.5-7B-Instruct. The 16-bit baseline runs on two T4s; the 8-bit and 4-bit versions run on one.
+- vllm-penalty applies the repetition penalty from the model's published settings (1.1 for 1.5B, 1.05 for 7B) and changes nothing
+  else. This isolates the default that the first round found through an engine change.
+
+| Setup | 1.5B expectation | 7B expectation |
+|---|---|---|
+| vllm-int8 | tool calls: no loss over the margin | no loss over the margin |
+| vllm-awq4 | tool calls: loss | smaller loss than on 1.5B |
+| vllm-penalty | loss on GSM8K and tool calls | smaller loss than on 1.5B |

@@ -1,6 +1,7 @@
 """Compare every setup with the baseline as docs/protocol.md describes: python scripts/analyse.py [data folder]
 
-Reads <setup>__<task>__<run>.jsonl files and writes results/benchmark.json and results/benchmark.md.
+Reads <setup>__<task>__<run>.jsonl files. Writes results/benchmark.json and .md, or results/benchmark-<folder>.* for
+any folder other than data/.
 """
 
 import json
@@ -117,10 +118,10 @@ def main() -> None:
     with ProcessPoolExecutor(6) as pool:
         rows = list(pool.map(compare, jobs))
     settings = {"baseline": BASELINE, "margin": MARGIN, "alpha": ALPHA, "orders": ORDERS}
-    results = Path("results")
+    name = "benchmark" if folder.name == "data" else f"benchmark-{folder.name}"
     report = {"settings": settings, "baseline": baselines, "comparisons": rows}
-    (results / "benchmark.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
-    (results / "benchmark.md").write_text(table(rows), encoding="utf-8")
+    Path("results", f"{name}.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    Path("results", f"{name}.md").write_text(table(rows), encoding="utf-8")
     print(json.dumps(baselines, indent=1))
     print(table(rows))
 
