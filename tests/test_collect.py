@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-from collect import grade, json_types
+import collect
+from collect import grade, json_types, stop_early
 
 GOLD = [{"play": {"artist": ["Maroon 5"], "minutes": [15], "shuffle": ["", False]}}, {"stop": {}}]
 
@@ -42,3 +43,16 @@ def test_nested_arguments():
 def test_schema_types_are_renamed_but_parameters_called_type_are_kept():
     schema = {"type": "dict", "properties": {"type": {"type": "float"}}}
     assert json_types(schema) == {"type": "object", "properties": {"type": {"type": "number"}}}
+
+
+@pytest.mark.parametrize(("right", "word"), [(True, "PASS"), (False, "FAIL")])
+def test_live_run_stops_early_and_matches_the_full_run(tmp_path, monkeypatch, right, word):
+    monkeypatch.setattr(collect, "OUT", tmp_path)
+    items = [{"id": f"q{i}", "gold": ["1"]} for i in range(300)]
+    baseline = tmp_path / "base.jsonl"
+    baseline.write_text("\n".join(json.dumps({"id": i["id"], "correct": True}) for i in items))
+    early = {"baseline": str(baseline), "margin": 0.05, "chunk": 50}
+    result = stop_early("s", "gsm8k", items, early, lambda chunk: [("1" if right else "2", 1)] * len(chunk))
+    assert result["answered"] < 300
+    assert result["stopped_output"][0].startswith(word)
+    assert result["stopped_output"][0] == result["full_output"][0]

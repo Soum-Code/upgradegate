@@ -118,3 +118,22 @@ correction as the gate's final test. Before that, the comparison favoured Upgrad
 
 **Not in the repository:** the code behind the comparisons of replacement bets and of error splits, and behind the coverage figures in
 this section. The final versions are covered by `scripts/simulate.py` and the tests.
+
+# Third round: stopping early on a live GPU
+
+Written on 25 December 2026, before the run. Until now early stopping was only replayed from recorded answers.
+
+`scripts/jobs/live.json` answers the candidate's questions in the order that `upgradegate order` prints, 100 at a time, and runs
+`upgradegate gate` after each batch against the recorded baseline. It stops at PASS or FAIL. It then answers all questions in one go
+in the same session, to compare the time and the verdict. One candidate run, margin 5 points, alpha 5%, seed 0.
+
+| Setup | Task | Expected |
+|---|---|---|
+| 7B, 4-bit | tool calls | PASS, stopping at about 500-600 of 1,500 |
+| 1.5B, 8-bit | GSM8K | PASS, stopping at about 200 of 1,319 |
+| 1.5B, chat template missing | SQuAD | FAIL, stopping at about 900 of 1,500 |
+| 1.5B, repetition penalty 1.1 | tool calls | FAIL only after all 1,500, so nothing saved |
+| 1.5B, repetition penalty 1.05 | tool calls, GSM8K | never measured; a smaller loss than with 1.1, verdict unknown |
+
+Batches of 100 should use the GPU less well than one large batch, so I expect to save a smaller share of time than of questions. The
+last row also helps separate penalty strength from model size, because the 7B model was tested with 1.05.

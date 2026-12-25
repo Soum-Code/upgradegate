@@ -3,6 +3,8 @@
 Each worker process loads one serving setup and performs its runs. One JSONL row is written per item per run.
 """
 
+import base64
+import io
 import json
 import os
 import random
@@ -11,10 +13,12 @@ import string
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 JOB = None  # replaced by kaggle_run.py
 OUT = Path("outcomes")
+ATTACHED = Path("/tmp/attached")  # files that kaggle_run.py sent along
 LOOSE = re.compile(r"[ ,./\-_*^'\"]")  # ignored when comparing text arguments
 NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 
@@ -198,26 +202,83 @@ def hf_engine(setup: dict):
     return tok, generate
 
 
+def prompt_text(setup: dict, tok, item: dict) -> str:
+    if setup.get("template") == "missing":
+        return item["prompt"]
+    chat = item.get("messages") or [{"role": "user", "content": item["prompt"]}]
+    return tok.apply_chat_template(chat, tools=item.get("tools"), tokenize=False, add_generation_prompt=True)
+
+
+def command(*args: str) -> subprocess.CompletedProcess:
+    done = subprocess.run([sys.executable, "-m", "upgradegate.cli", *args], check=False, capture_output=True, text=True)
+    if done.returncode == 3:
+        raise RuntimeError(done.stderr)
+    return done
+
+
+def stop_early(name: str, task: str, items: list[dict], early: dict, answer) -> dict:
+    """Answer in test order, run the gate after every chunk and stop at PASS or FAIL. Then answer everything to compare."""
+    baseline = ["--baseline", early["baseline"]]
+    order = [json.loads(line)["id"] for line in command("order", *baseline).stdout.splitlines()]
+    by_id = {item["id"]: item for item in items}
+    seconds = {"stopped": 0.0, "gate": 0.0, "full": 0.0}
+
+    def answer_into(path: Path, ids: list[str], clock: str) -> None:
+        started = time.time()
+        texts = answer([by_id[i] for i in ids])
+        seconds[clock] += time.time() - started
+        with path.open("a", encoding="utf-8") as f:
+            for i, (text, tokens) in zip(ids, texts, strict=True):
+                row = {"id": i, "correct": grade(task, text, by_id[i]["gold"]), "tokens": tokens, "text": text}
+                f.write(json.dumps(row) + "\n")
+
+    def gate(path: Path) -> subprocess.CompletedProcess:
+        return command("gate", *baseline, "--candidate", str(path), "--margin", str(early["margin"]))
+
+    live, full = OUT / f"{name}__{task}__live.jsonl", OUT / f"{name}__{task}__full.jsonl"
+    for start in range(0, len(order), early["chunk"]):
+        ids = order[start : start + early["chunk"]]
+        answer_into(live, ids, "stopped")
+        started = time.time()
+        result = gate(live)
+        seconds["gate"] += time.time() - started
+        print(f"[{name} {task}] {start + len(ids)} answered: {result.stdout.splitlines()[0]}", flush=True)
+        if result.returncode != 2:
+            break
+    answer_into(full, order, "full")
+    return {
+        "setup": name,
+        "task": task,
+        "planned": len(order),
+        "answered": start + len(ids),
+        "seconds": {k: round(v, 1) for k, v in seconds.items()},
+        "stopped_output": result.stdout.splitlines(),
+        "full_output": gate(full).stdout.splitlines(),
+    }
+
+
 def worker(setup: dict) -> None:
     started = time.time()
     tok, generate = {"vllm": vllm_engine, "hf": hf_engine}[setup["engine"]](setup)
     print(f"[{setup['name']}] loaded in {time.time() - started:.0f}s", flush=True)
     for task, spec in setup["tasks"].items():
         items = load_items(task, spec["n"])
+        if "early" in setup:
+            result = stop_early(
+                setup["name"],
+                task,
+                items,
+                setup["early"],
+                lambda chunk, limit=spec["max_tokens"]: generate([prompt_text(setup, tok, i) for i in chunk], limit, 0),
+            )
+            print("LIVE " + json.dumps(result), flush=True)
+            with (OUT / "live.jsonl").open("a") as f:
+                f.write(json.dumps(result) + "\n")
+            continue
         for run in setup["runs"]:
             order = list(range(len(items)))
             random.Random(run["order"]).shuffle(order)
-            prompts = []
-            for i in order:
-                chat = items[i].get("messages") or [{"role": "user", "content": items[i]["prompt"]}]
-                raw = setup.get("template") == "missing"
-                prompts.append(
-                    items[i]["prompt"]
-                    if raw
-                    else tok.apply_chat_template(
-                        chat, tools=items[i].get("tools"), tokenize=False, add_generation_prompt=True
-                    )
-                )
+            prompts = [prompt_text(setup, tok, items[i]) for i in order]
             t0 = time.time()
             texts = generate(prompts, spec["max_tokens"], run.get("batch", 0))
             seconds = time.time() - t0
@@ -248,6 +309,8 @@ def main() -> None:
     OUT.mkdir(exist_ok=True)
     if len(sys.argv) > 2 and sys.argv[1] == "--worker":
         return worker(JOB["setups"][int(sys.argv[2])])
+    if "attached" in JOB:
+        zipfile.ZipFile(io.BytesIO(base64.b64decode(JOB["attached"]))).extractall(ATTACHED)
     for packages in JOB["install"]:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", *packages], check=True)
     versions = subprocess.run(
@@ -273,7 +336,7 @@ def main() -> None:
             if queue and gpu not in running and not (wide and running) and not shared:
                 i = queue.pop(0)
                 devices = ",".join(map(str, range(gpus))) if wide else str(gpu)
-                child_env = {**os.environ, "CUDA_VISIBLE_DEVICES": devices}
+                child_env = {**os.environ, "CUDA_VISIBLE_DEVICES": devices, "PYTHONPATH": str(ATTACHED / "src")}
                 running[gpu] = (i, subprocess.Popen([sys.executable, __file__, "--worker", str(i)], env=child_env))
         for gpu, (i, process) in list(running.items()):
             if process.poll() is not None:

@@ -1,16 +1,25 @@
 """Push collect.py with a job file to Kaggle as a private GPU notebook: python scripts/kaggle_run.py scripts/jobs/pilot.json"""
 
+import base64
+import io
 import json
 import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 
 def main() -> None:
     job_path = Path(sys.argv[1])
     job = json.loads(job_path.read_text())
+    if "attach" in job:  # file patterns to send along, relative to the repository
+        root, packed = Path(__file__).parents[1], io.BytesIO()
+        with zipfile.ZipFile(packed, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted({p for pattern in job.pop("attach") for p in root.glob(pattern)}):
+                archive.write(path, path.relative_to(root))
+        job["attached"] = base64.b64encode(packed.getvalue()).decode()
     listing = subprocess.run(["kaggle", "config", "view"], capture_output=True, text=True, check=True).stdout
     user = re.search(r"username: (\S+)", listing).group(1)
     slug = f"upgradegate-{job_path.stem}"

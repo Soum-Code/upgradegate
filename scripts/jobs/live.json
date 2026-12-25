@@ -1,0 +1,125 @@
+{
+ "timeout_s": 7200,
+ "install": [
+  [
+   "vllm==0.35.0",
+   "scipy"
+  ]
+ ],
+ "attach": [
+  "src/upgradegate/*.py",
+  "data/vllm-fp16__*.jsonl",
+  "data/7b/vllm-fp16__tools__*.jsonl"
+ ],
+ "setups": [
+  {
+   "name": "7b-awq4",
+   "engine": "vllm",
+   "model": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+   "tasks": {
+    "tools": {
+     "n": 1500,
+     "max_tokens": 400
+    }
+   },
+   "early": {
+    "baseline": "/tmp/attached/data/7b/vllm-fp16__tools__*.jsonl",
+    "margin": 0.05,
+    "chunk": 100
+   },
+   "runs": [],
+   "context": 6144
+  },
+  {
+   "name": "small-int8",
+   "engine": "vllm",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct-GPTQ-Int8",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    }
+   },
+   "early": {
+    "baseline": "/tmp/attached/data/vllm-fp16__gsm8k__*.jsonl",
+    "margin": 0.05,
+    "chunk": 100
+   },
+   "runs": []
+  },
+  {
+   "name": "small-no-template",
+   "engine": "vllm",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "tasks": {
+    "squad": {
+     "n": 1500,
+     "max_tokens": 32
+    }
+   },
+   "early": {
+    "baseline": "/tmp/attached/data/vllm-fp16__squad__*.jsonl",
+    "margin": 0.05,
+    "chunk": 100
+   },
+   "runs": [],
+   "template": "missing"
+  },
+  {
+   "name": "small-penalty-1.1",
+   "engine": "vllm",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "tasks": {
+    "tools": {
+     "n": 1500,
+     "max_tokens": 400
+    }
+   },
+   "early": {
+    "baseline": "/tmp/attached/data/vllm-fp16__tools__*.jsonl",
+    "margin": 0.05,
+    "chunk": 100
+   },
+   "runs": [],
+   "context": 6144,
+   "repetition_penalty": 1.1
+  },
+  {
+   "name": "small-penalty-1.05",
+   "engine": "vllm",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "tasks": {
+    "tools": {
+     "n": 1500,
+     "max_tokens": 400
+    }
+   },
+   "early": {
+    "baseline": "/tmp/attached/data/vllm-fp16__tools__*.jsonl",
+    "margin": 0.05,
+    "chunk": 100
+   },
+   "runs": [],
+   "context": 6144,
+   "repetition_penalty": 1.05
+  },
+  {
+   "name": "small-penalty-1.05",
+   "engine": "vllm",
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "tasks": {
+    "gsm8k": {
+     "n": 1319,
+     "max_tokens": 400
+    }
+   },
+   "early": {
+    "baseline": "/tmp/attached/data/vllm-fp16__gsm8k__*.jsonl",
+    "margin": 0.05,
+    "chunk": 100
+   },
+   "runs": [],
+   "repetition_penalty": 1.05
+  }
+ ]
+}
