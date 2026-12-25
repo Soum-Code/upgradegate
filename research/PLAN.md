@@ -46,5 +46,8 @@ Targets:
 - Equivalent pairs: at least 89% PASS and at most 0.2% FAIL (met).
 - Median items against a fixed-size test with matched power: 59% fewer at 12% disagreement (met), 22% fewer at 20% (missed).
 
-Not done: an agent or tool-call workload (rule 6 is only partly met by SQuAD), larger models, other GPUs, Docker (not needed
-for a small Python package).
+Second round (tool calls on both models, Qwen2.5-7B, isolated repetition penalty): done, all expectations held. Raw outcomes are
+compacted into `data/` (1.5B) and `data/7b/`. Found weakness: UpgradeGate returned UNDECIDED on a proven 7.1-point loss that the
+fixed-size and group-sequential tests failed in every order.
+
+Not done: a multi-step agent workload, other model families, other GPUs, Docker (not needed for a small Python package).

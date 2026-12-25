@@ -7,13 +7,30 @@ It is a small tool plus a measurement, not a new statistical method.
 
 ## Main results
 
-Qwen2.5-1.5B-Instruct on Kaggle T4 GPUs, greedy decoding, allowed loss 5 points, error rate 5%. The baseline is vLLM with
-16-bit weights: 73.1% on GSM8K (maths, 1,319 questions) and 84.7% on SQuAD (answering from a passage, 1,500 questions).
+Two models (Qwen2.5 1.5B and 7B Instruct) on Kaggle T4 GPUs, greedy decoding, allowed loss 5 points, error rate 5%. The
+baseline is always vLLM with 16-bit weights. Tasks: GSM8K (maths, 1,319 questions), SQuAD (answering from a passage, 1,500) and
+tool calls (1,500 single-turn questions from the
+[Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html)).
+
+**4-bit weights were harmless on the 7B model and costly on the 1.5B model.** Each cell is the change in points and the verdict.
+
+| Change | Model | GSM8K | SQuAD | Tool calls |
+|---|---|---:|---:|---:|
+| Baseline accuracy | 1.5B | 73.1% | 84.7% | 73.7% |
+| | 7B | 87.6% | 93.9% | 80.8% |
+| 8-bit weights (GPTQ) | 1.5B | -0.8 PASS | +0.3 PASS | 0.0 PASS |
+| | 7B | +0.6 PASS | +0.1 PASS | +0.2 PASS |
+| 4-bit weights (AWQ) | 1.5B | -5.1 UNDECIDED | -4.3 UNDECIDED | -6.5 UNDECIDED |
+| | 7B | -0.3 PASS | -0.7 PASS | +0.2 PASS |
+| Model's own repetition penalty on | 1.5B (1.1) | -4.6 UNDECIDED | -2.1 PASS | -7.1 UNDECIDED |
+| | 7B (1.05) | +0.4 PASS | -0.3 PASS | -0.1 PASS |
+
+The two models ship different penalties, so that row does not separate model size from penalty strength.
+
+Other changes, tested on the 1.5B model only:
 
 | Change | GSM8K: points (95% interval) | GSM8K verdict | SQuAD: points (95% interval) | SQuAD verdict |
 |---|---:|---|---:|---|
-| 8-bit weights (GPTQ) | -0.8 (-1.8 to +0.2) | PASS after 142 | +0.3 (-0.2 to +0.8) | PASS after 61 |
-| 4-bit weights (AWQ) | -5.1 (-7.5 to -2.8) | UNDECIDED | -4.3 (-6.0 to -2.6) | UNDECIDED |
 | Chat template missing | -3.7 (-5.9 to -1.5) | UNDECIDED | -9.0 (-11.2 to -6.8) | FAIL after 826 |
 | GSM8K answers cut at 200 tokens | -38.7 (-41.4 to -36.0) | FAIL after 31 | 0.0 (unchanged) | PASS after 90 |
 | Transformers, default settings | -4.6 (-6.9 to -2.3) | UNDECIDED | -2.1 (-3.1 to -1.2) | PASS after 291 |
@@ -21,17 +38,28 @@ Qwen2.5-1.5B-Instruct on Kaggle T4 GPUs, greedy decoding, allowed loss 5 points,
 
 **A hidden default explained the engine gap.** Moving from my vLLM script to Transformers cost 4.6 points on GSM8K. The model's
 published settings include `repetition_penalty: 1.1`. Transformers applies it by default; my vLLM script set its own sampling
-options, so it did not. With the penalty off, the two engines scored within 0.2 points. The engine was not the cause.
+options, so it did not. With the penalty off, the two engines scored within 0.2 points. Turning the penalty on in vLLM, with
+nothing else changed, gave the same losses: 4.6 points on GSM8K and 2.1 on SQuAD. The engine was not the cause.
 
-**Rerun noise was small here.** Five vLLM restarts with different request orders changed 9% of GSM8K answer texts (first two
-runs) but only 0.8% of grades, and no SQuAD grades. The noisiest setup, 4-bit weights, changed 3.1% of GSM8K grades.
+**That default also hurts tool calls.** It cost the 1.5B model 7.1 points. In the first run it broke 146 correct answers and
+fixed 39. In 87 of the 146, the model called the right functions but left out an argument.
+
+**Half the GPUs was enough for the 7B model.** The 16-bit version needs two T4s; the 8-bit and 4-bit versions fit on one and
+passed all three tasks. On that one GPU, the 4-bit version took 1.8 times as long for the same questions and the 8-bit version
+2.4 times. So per GPU-hour, 4-bit did about 12% more work than 16-bit and 8-bit did about 15% less. These are rough batch
+timings, with two quantised runs sharing a machine.
+
+**Rerun noise was small here.** Five vLLM restarts with different request orders changed 9% of the 1.5B model's GSM8K answer
+texts (first two runs) but only 0.8% of grades. On the 7B model 0.4% of GSM8K grades changed. SQuAD grades never changed and
+tool-call grades changed less than 0.1%. The noisiest setup, 1.5B with 4-bit weights, changed 3.1% of GSM8K grades.
 [Other work](https://arxiv.org/abs/2612.01085) reports about 4-5% on different models and hardware, so measure your own setup.
 
-**UNDECIDED is common near the limit.** Four of the 12 comparisons lost between 3.7 and 5.1 points, and about 1,300-1,500
-questions could not place them on either side of 5. UNDECIDED means "not shown to be safe": do not release on it.
+**UNDECIDED is common near the limit.** Seven of the 26 comparisons ended UNDECIDED, all on the 1.5B model, with losses between
+3.7 and 7.1 points. UNDECIDED means "not shown to be safe": do not release on it.
 
-The rules were [written down](docs/protocol.md) after a 300-question pilot and before these runs. Every comparison is in
-[results/benchmark.md](results/benchmark.md), and the grades behind them are in `data/`.
+The rules and expected outcomes for each round were [written down](docs/protocol.md) after a small pilot and before the full runs.
+The second round's expectations all held. Every comparison, with 95% intervals, is in [benchmark.md](results/benchmark.md) (1.5B)
+and [benchmark-7b.md](results/benchmark-7b.md) (7B). The grades behind them are in `data/`.
 
 ## Is it better than a simpler test?
 
@@ -48,8 +76,12 @@ Sometimes. This table is a simulation with 4,000 repeats and up to 1,300 questio
 - **UpgradeGate wins** when you want to stop early: on the real PASS and FAIL results it usually needed fewer questions than the
   group-sequential test. You can also check it after every question without raising the error rate.
 - **Simpler tests win** when you will grade every question anyway. With 20% of grades differing, UpgradeGate passed 89% of
-  harmless changes and the group-sequential test passed 99%. On the real data, the fixed-size test gave the same verdict in
-  every one of 1,000 question orders; UpgradeGate gave its usual verdict in 92-100% of them.
+  harmless changes and the group-sequential test passed 99%.
+- **UpgradeGate missed a real failure that simpler tests caught.** The penalty cost the 1.5B model 7.1 points on tool calls (95%
+  interval 5.4 to 8.8). The fixed-size and group-sequential tests returned FAIL in all 1,000 question orders. UpgradeGate
+  returned FAIL in 31% and UNDECIDED in 69%. It still blocks the release, but it does not tell you the loss is proven.
+- **Its verdict depends more on question order.** Across the real comparisons it gave its reported verdict in 69-100% of orders;
+  the fixed-size test gave its usual verdict in 98-100%.
 - **Noise shared by a whole run breaks the guarantee** for every method. If each run's accuracy shifts randomly by about
   2 points, UpgradeGate wrongly passes 15.3% of the time with one run, 5.8% with five restarts and 5.0% with ten. Record several
   restarts; the tool spreads the questions across them.
@@ -101,8 +133,10 @@ loss is below the margin, the other if it is above. A bet that should not win ha
 
 ## Limits
 
-- One small model, one GPU type and two tasks. Larger models or production GPUs may behave differently.
-- No agent or tool-calling workload.
+- One model family at two sizes, one GPU type and three tasks. Larger models or production GPUs may behave differently.
+- Tool calls are single-turn. There is no multi-step agent test.
+- The tool-call grader is a simplified version of the official one, so its scores are not leaderboard scores.
+- The 7B baseline ran on two GPUs and its quantised versions on one, so those comparisons include that difference too.
 - The verdict is about questions like the ones tested, not about all production traffic.
 - The 8-bit and 4-bit results are for two specific published checkpoints, not for those formats in general.
 - The vLLM and Transformers runs used different PyTorch versions (2.14 and 2.11).
@@ -115,10 +149,11 @@ pip install -e . pytest ruff
 pytest
 python scripts/simulate.py
 python scripts/analyse.py
+python scripts/analyse.py data/7b
 python scripts/kaggle_run.py scripts/jobs/vllm.json
 ```
 
-The simulation takes about 30 seconds and the analysis about 10. The last command needs a Kaggle account and starts a private GPU
-notebook; the two full jobs are `vllm.json` and `hf.json`.
+The simulation takes about 30 seconds and each analysis about 10. The last command needs a Kaggle account and starts a private GPU
+notebook. The full jobs are `vllm`, `hf`, `small-tools`, `7b-16bit` and `7b-quantised` in `scripts/jobs/`.
 
 The [project catalogue](docs/project-catalogue.md) explains how this idea was chosen.

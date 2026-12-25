@@ -977,7 +977,8 @@ All four are Claude models, so shared blind spots are possible. Gaps of a few po
 - **Architecture:** collector for several serving setups → graded outcomes per run → rerun-noise check → paired
   sequential test → PASS, FAIL or UNDECIDED, with an exit code for CI.
 - **Stack:** Python, NumPy, SciPy, vLLM, Transformers, pytest, GitHub Actions, Kaggle T4.
-- **Data:** GSM8K and SQuAD, both public. SQuAD tests answering from supplied context, the reading half of RAG.
+- **Data:** GSM8K, SQuAD and Berkeley Function Calling Leaderboard questions, all public. SQuAD tests answering from supplied
+  context, the reading half of RAG.
 - **Benchmark:** wrong-pass and wrong-block rates, items needed, and agreement between repeated verdicts, against a raw
   threshold, repeated peeking, a fixed-size test and a group-sequential test.
 - **Complexity:** Hard. The code is small, but the statistics must be right.
@@ -1049,7 +1050,9 @@ rerun noise, which the closest preprint assumes away. It uses known statistics a
 
 **Update after building it (25 December 2026):** I recommended this mainly because serving is noisy. In my own runs the noise
 was small: vLLM restarts changed 0.8% of GSM8K grades and no SQuAD grades. The clearest result was a hidden default instead:
-Transformers applied the model's published repetition penalty and lost 4.6 points on GSM8K. See the [README](../README.md).
+Transformers applied the model's published repetition penalty and lost 4.6 points on GSM8K. A second round added tool calls and
+a 7B model. The penalty cost the 1.5B model 7.1 points on tool calls, while 8-bit and 4-bit weights and the 7B model's own milder
+penalty all passed on 7B. See the [README](../README.md).
 
 **Limitations:** results from small models may not carry over to large production systems, it needs answers that can be graded
 automatically, and it does not show agent-building skill. A second project should cover that.
@@ -1064,7 +1067,7 @@ automatically, and it does not show agent-building skill. A second project shoul
 | Measurable? | Yes: error rates, items needed and verdict agreement. |
 | Defensible? | Yes, if presented as a tool and a measurement, not a new method. |
 | Buildable alone? | Yes. The core and its tests already run on the laptop. |
-| Likely interview attack | "You wrapped a known test around a small model." Answer with the hidden-default result and the cases where simpler tests win. |
+| Likely interview attack | "You wrapped a known test around small models." Answer with the hidden-default result and the cases where simpler tests win. |
 
 ## 7. Sources and evidence
 

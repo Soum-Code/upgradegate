@@ -39,6 +39,23 @@
     "accuracy_range": 0.0,
     "shared_shift_p": 1.0
    }
+  },
+  {
+   "task": "tools",
+   "run_accuracy": [
+    0.7367,
+    0.7373,
+    0.7373,
+    0.7387,
+    0.7373
+   ],
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0008,
+    "accuracy_range": 0.002,
+    "shared_shift_p": 0.0915781944436709
+   }
   }
  ],
  "comparisons": [
@@ -331,6 +348,54 @@
    }
   },
   {
+   "setup": "vllm-penalty",
+   "task": "gsm8k",
+   "items": 1319,
+   "runs": 5,
+   "accuracy": 0.6855193328278999,
+   "baseline_accuracy": 0.7314632297194844,
+   "change": -0.045943896891584526,
+   "change_95": [
+    -0.06899166034874905,
+    -0.023502653525398032
+   ],
+   "grades_changed": 0.1910538286580743,
+   "gate": {
+    "verdict": "UNDECIDED",
+    "items_used": 1319,
+    "observed_loss": 0.04094010614101592,
+    "pass_evidence": 0.13587196676594665,
+    "fail_evidence": 0.029032926802948018
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.032,
+     "FAIL": 0.022,
+     "UNDECIDED": 0.946,
+     "median_items": 1319
+    },
+    "group_sequential": {
+     "PASS": 0.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 1.0,
+     "median_items": 1319
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 1.0,
+     "median_items": 1319
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1319,
+    "flip_rate": 0.01683093252463988,
+    "accuracy_range": 0.003032600454890068,
+    "shared_shift_p": 0.9394116717415213
+   }
+  },
+  {
    "setup": "hf-default",
    "task": "squad",
    "items": 1500,
@@ -616,6 +681,198 @@
     "flip_rate": 0.0014666666666666667,
     "accuracy_range": 0.002,
     "shared_shift_p": 0.31644250148024816
+   }
+  },
+  {
+   "setup": "vllm-penalty",
+   "task": "squad",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.826,
+   "baseline_accuracy": 0.8473333333333334,
+   "change": -0.021333333333333333,
+   "change_95": [
+    -0.03133333333333333,
+    -0.012
+   ],
+   "grades_changed": 0.036,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 291,
+    "observed_loss": 0.010309278350515464,
+    "pass_evidence": 20.34274101044399,
+    "fail_evidence": 0.06406703607797855
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 352
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 600
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0,
+    "accuracy_range": 0.0,
+    "shared_shift_p": 1.0
+   }
+  },
+  {
+   "setup": "vllm-awq4",
+   "task": "tools",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.6721333333333334,
+   "baseline_accuracy": 0.7374666666666667,
+   "change": -0.06533333333333333,
+   "change_95": [
+    -0.08653333333333332,
+    -0.044
+   ],
+   "grades_changed": 0.17466666666666666,
+   "gate": {
+    "verdict": "UNDECIDED",
+    "items_used": 1500,
+    "observed_loss": 0.06466666666666666,
+    "pass_evidence": 0.01281644821308321,
+    "fail_evidence": 0.3811092261824982
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.012,
+     "FAIL": 0.089,
+     "UNDECIDED": 0.899,
+     "median_items": 1500
+    },
+    "group_sequential": {
+     "PASS": 0.0,
+     "FAIL": 0.105,
+     "UNDECIDED": 0.895,
+     "median_items": 1500
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 0.024,
+     "UNDECIDED": 0.976,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.004266666666666667,
+    "accuracy_range": 0.0026666666666666666,
+    "shared_shift_p": 0.6004940400362729
+   }
+  },
+  {
+   "setup": "vllm-int8",
+   "task": "tools",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.7376,
+   "baseline_accuracy": 0.7374666666666667,
+   "change": 0.00013333333333333315,
+   "change_95": [
+    -0.0031999999999999997,
+    0.003466666666666667
+   ],
+   "grades_changed": 0.006,
+   "gate": {
+    "verdict": "PASS",
+    "items_used": 90,
+    "observed_loss": 0.0,
+    "pass_evidence": 20.587236060579396,
+    "fail_evidence": 0.21433447720970847
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 90
+    },
+    "group_sequential": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 300
+    },
+    "fixed_size": {
+     "PASS": 1.0,
+     "FAIL": 0.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0033333333333333335,
+    "accuracy_range": 0.002,
+    "shared_shift_p": 0.7210475511959114
+   }
+  },
+  {
+   "setup": "vllm-penalty",
+   "task": "tools",
+   "items": 1500,
+   "runs": 5,
+   "accuracy": 0.6665333333333333,
+   "baseline_accuracy": 0.7374666666666667,
+   "change": -0.07093333333333333,
+   "change_95": [
+    -0.08840666666666669,
+    -0.0536
+   ],
+   "grades_changed": 0.12133333333333333,
+   "gate": {
+    "verdict": "UNDECIDED",
+    "items_used": 1500,
+    "observed_loss": 0.07066666666666667,
+    "pass_evidence": 0.008820671772287856,
+    "fail_evidence": 3.7165400248638494
+   },
+   "over_orders": {
+    "upgradegate": {
+     "PASS": 0.003,
+     "FAIL": 0.312,
+     "UNDECIDED": 0.685,
+     "median_items": 1500
+    },
+    "group_sequential": {
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1200
+    },
+    "fixed_size": {
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
+    }
+   },
+   "rerun_noise": {
+    "runs": 5,
+    "items": 1500,
+    "flip_rate": 0.0016,
+    "accuracy_range": 0.0026666666666666666,
+    "shared_shift_p": 0.11928715496370125
    }
   }
  ]

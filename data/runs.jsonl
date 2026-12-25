@@ -56,3 +56,33 @@
 {"setup": "hf-no-penalty", "task": "gsm8k", "run": {"id": "r2", "order": 2, "batch": 64}, "n": 1319, "accuracy": 0.730098559514784, "seconds": 822.5, "tokens": 329372, "tokens_per_s": 400}
 {"setup": "hf-default", "task": "squad", "run": {"id": "r2", "order": 2, "batch": 64}, "n": 1500, "accuracy": 0.826, "seconds": 202.0, "tokens": 9210, "tokens_per_s": 46}
 {"setup": "hf-no-penalty", "task": "squad", "run": {"id": "r2", "order": 2, "batch": 64}, "n": 1500, "accuracy": 0.8473333333333334, "seconds": 215.6, "tokens": 8948, "tokens_per_s": 41}
+{"setup": "vllm-fp16", "task": "tools", "run": {"id": "r1", "order": 1}, "n": 1500, "accuracy": 0.7366666666666667, "seconds": 206.8, "tokens": 82447, "tokens_per_s": 399}
+{"setup": "vllm-int8", "task": "tools", "run": {"id": "r1", "order": 1}, "n": 1500, "accuracy": 0.7366666666666667, "seconds": 226.4, "tokens": 82816, "tokens_per_s": 366}
+{"setup": "vllm-penalty", "task": "tools", "run": {"id": "r1", "order": 1}, "n": 1500, "accuracy": 0.6653333333333333, "seconds": 215.4, "tokens": 79976, "tokens_per_s": 371}
+{"setup": "vllm-awq4", "task": "tools", "run": {"id": "r1", "order": 1}, "n": 1500, "accuracy": 0.6706666666666666, "seconds": 200.2, "tokens": 77099, "tokens_per_s": 385}
+{"setup": "vllm-penalty", "task": "gsm8k", "run": {"id": "r1", "order": 1}, "n": 1319, "accuracy": 0.6868840030326004, "seconds": 164.3, "tokens": 352685, "tokens_per_s": 2147}
+{"setup": "vllm-fp16", "task": "tools", "run": {"id": "r2", "order": 2}, "n": 1500, "accuracy": 0.7373333333333333, "seconds": 207.7, "tokens": 82429, "tokens_per_s": 397}
+{"setup": "vllm-penalty", "task": "squad", "run": {"id": "r1", "order": 1}, "n": 1500, "accuracy": 0.826, "seconds": 55.9, "tokens": 10690, "tokens_per_s": 191}
+{"setup": "vllm-int8", "task": "tools", "run": {"id": "r2", "order": 2}, "n": 1500, "accuracy": 0.7386666666666667, "seconds": 223.2, "tokens": 82732, "tokens_per_s": 371}
+{"setup": "vllm-awq4", "task": "tools", "run": {"id": "r2", "order": 2}, "n": 1500, "accuracy": 0.672, "seconds": 208.9, "tokens": 77348, "tokens_per_s": 370}
+{"setup": "vllm-penalty", "task": "gsm8k", "run": {"id": "r2", "order": 2}, "n": 1319, "accuracy": 0.6853677028051555, "seconds": 163.7, "tokens": 352845, "tokens_per_s": 2156}
+{"setup": "vllm-penalty", "task": "tools", "run": {"id": "r2", "order": 2}, "n": 1500, "accuracy": 0.668, "seconds": 205.9, "tokens": 79830, "tokens_per_s": 388}
+{"setup": "vllm-penalty", "task": "squad", "run": {"id": "r2", "order": 2}, "n": 1500, "accuracy": 0.826, "seconds": 56.1, "tokens": 10681, "tokens_per_s": 190}
+{"setup": "vllm-fp16", "task": "tools", "run": {"id": "r3", "order": 3}, "n": 1500, "accuracy": 0.7373333333333333, "seconds": 206.4, "tokens": 82441, "tokens_per_s": 399}
+{"setup": "vllm-int8", "task": "tools", "run": {"id": "r3", "order": 3}, "n": 1500, "accuracy": 0.7373333333333333, "seconds": 226.9, "tokens": 82571, "tokens_per_s": 364}
+{"setup": "vllm-awq4", "task": "tools", "run": {"id": "r3", "order": 3}, "n": 1500, "accuracy": 0.6726666666666666, "seconds": 202.8, "tokens": 77231, "tokens_per_s": 381}
+{"setup": "vllm-penalty", "task": "tools", "run": {"id": "r3", "order": 3}, "n": 1500, "accuracy": 0.6666666666666666, "seconds": 209.7, "tokens": 79692, "tokens_per_s": 380}
+{"setup": "vllm-penalty", "task": "gsm8k", "run": {"id": "r3", "order": 3}, "n": 1319, "accuracy": 0.6838514025777104, "seconds": 159.0, "tokens": 352628, "tokens_per_s": 2218}
+{"setup": "vllm-penalty", "task": "squad", "run": {"id": "r3", "order": 3}, "n": 1500, "accuracy": 0.826, "seconds": 52.9, "tokens": 10690, "tokens_per_s": 202}
+{"setup": "vllm-fp16", "task": "tools", "run": {"id": "r4", "order": 4}, "n": 1500, "accuracy": 0.7386666666666667, "seconds": 214.0, "tokens": 82438, "tokens_per_s": 385}
+{"setup": "vllm-int8", "task": "tools", "run": {"id": "r4", "order": 4}, "n": 1500, "accuracy": 0.7373333333333333, "seconds": 221.4, "tokens": 82594, "tokens_per_s": 373}
+{"setup": "vllm-awq4", "task": "tools", "run": {"id": "r4", "order": 4}, "n": 1500, "accuracy": 0.672, "seconds": 206.5, "tokens": 77343, "tokens_per_s": 374}
+{"setup": "vllm-penalty", "task": "tools", "run": {"id": "r4", "order": 4}, "n": 1500, "accuracy": 0.6666666666666666, "seconds": 207.4, "tokens": 79898, "tokens_per_s": 385}
+{"setup": "vllm-penalty", "task": "gsm8k", "run": {"id": "r4", "order": 4}, "n": 1319, "accuracy": 0.686125852918878, "seconds": 163.4, "tokens": 352578, "tokens_per_s": 2158}
+{"setup": "vllm-penalty", "task": "squad", "run": {"id": "r4", "order": 4}, "n": 1500, "accuracy": 0.826, "seconds": 56.1, "tokens": 10689, "tokens_per_s": 191}
+{"setup": "vllm-fp16", "task": "tools", "run": {"id": "r5", "order": 5}, "n": 1500, "accuracy": 0.7373333333333333, "seconds": 207.3, "tokens": 82432, "tokens_per_s": 398}
+{"setup": "vllm-int8", "task": "tools", "run": {"id": "r5", "order": 5}, "n": 1500, "accuracy": 0.738, "seconds": 228.4, "tokens": 82733, "tokens_per_s": 362}
+{"setup": "vllm-awq4", "task": "tools", "run": {"id": "r5", "order": 5}, "n": 1500, "accuracy": 0.6733333333333333, "seconds": 204.1, "tokens": 77499, "tokens_per_s": 380}
+{"setup": "vllm-penalty", "task": "tools", "run": {"id": "r5", "order": 5}, "n": 1500, "accuracy": 0.666, "seconds": 210.4, "tokens": 79903, "tokens_per_s": 380}
+{"setup": "vllm-penalty", "task": "gsm8k", "run": {"id": "r5", "order": 5}, "n": 1319, "accuracy": 0.6853677028051555, "seconds": 158.5, "tokens": 353532, "tokens_per_s": 2230}
+{"setup": "vllm-penalty", "task": "squad", "run": {"id": "r5", "order": 5}, "n": 1500, "accuracy": 0.826, "seconds": 54.5, "tokens": 10681, "tokens_per_s": 196}
