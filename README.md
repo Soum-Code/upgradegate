@@ -117,3 +117,7 @@ python scripts/checks.py
 `checks.py` takes about 5 minutes; the other scripts take under a minute each. To collect new grades, run
 `python scripts/kaggle_run.py scripts/jobs/vllm.json`, which needs a Kaggle account and starts a private GPU notebook. The other jobs
 are in `scripts/jobs/`.
+
+## Licence
+
+[MIT](LICENSE). The test questions are downloaded from their own sources and keep their own licences.
