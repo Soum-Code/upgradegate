@@ -68,3 +68,10 @@ In progress, both waiting for the weekly Kaggle GPU quota: live early stopping (
 round (`agent-small`, `agent-7b-16bit` and `agent-7b-quantised`).
 
 Not done: other model families, other GPUs, Docker (not needed for a small Python package).
+
+## Where the agent round stands (branch `agent-test`)
+
+First design (search returns titles, a second tool opens pages, exact-match grading) failed a laptop pilot: 1 of 30 right, because the
+1.5B model searched once and guessed. Second design: one search tool that returns the best page not seen yet; an answer counts if it
+contains the official one. Next: read its pilot, apply what the reviewers confirm, write the expectations in `docs/protocol.md`, merge,
+push, then queue `live`, `agent-small`, `agent-7b-16bit` and `agent-7b-quantised` on Kaggle.

@@ -83,38 +83,36 @@ def grade(task: str, text: str, gold: list) -> bool:
         return tools_ok(text, gold)
     if task == "gsm8k":
         return last_number(text) == last_number(gold[0])
-    if task == "agent":  # HotpotQA's own exact-match rule, on whatever follows the last "Answer:"
-        _, found, final = text.rpartition("Answer:")
-        return bool(found) and normalise(final.strip().split("\n")[0]) == normalise(gold[0])
+    if task == "agent":
+        text = text.rpartition("Answer:")[2] if "Answer:" in text else ""
+        if gold[0] in ("yes", "no"):  # "no" could appear anywhere in a sentence
+            return normalise(text).split()[:1] == gold
     answer = f" {normalise(text)} "
     return any(f" {normalise(g)} " in answer for g in gold)
 
 
-def use_tool(pages: dict[str, str], opened: set[str], name: str, arguments) -> str:
-    """Run one call of the agent task. pages maps the titles of one question's pages to their text."""
-    value = arguments.get({"search": "query", "open_page": "title"}.get(name)) if isinstance(arguments, dict) else None
-    if not isinstance(value, str):
-        return "Error: use search with a query or open_page with a title."
-    if name == "search":
-        words = {title: set(normalise(f"{title} {text}").split()) for title, text in pages.items()}
-        rarity = {
-            w: math.log(len(pages) / n) for w in normalise(value).split() if (n := sum(w in p for p in words.values()))
-        }
-        best = sorted(pages, key=lambda title: -sum(r for w, r in rarity.items() if w in words[title]))
-        return "Best matching pages: " + "; ".join(best[:3])
-    title = next((t for t in pages if normalise(t) == normalise(value)), None)
-    if title is None:
-        return "Error: no page has that title. Use a title from the search results."
-    if title in opened:  # also keeps a model that repeats itself within the context length
-        return "You have already opened this page. Its text is above."
-    opened.add(title)
-    return pages[title]
+def search(pages: dict[str, str], seen: set[str], name: str, arguments) -> str:
+    """Run one call of the agent task: the best matching page that this conversation has not seen yet."""
+    query = arguments.get("query") if name == "search" and isinstance(arguments, dict) else None
+    if not isinstance(query, str):
+        return "Error: call search with a query."
+    left = [title for title in pages if title not in seen]
+    if not left:
+        return "There are no more pages."
+    words = {title: set(normalise(f"{title} {text}").split()) for title, text in pages.items()}
+    # a word counts for more the fewer pages contain it
+    weight = {
+        w: math.log(len(pages) / n) for w in normalise(query).split() if (n := sum(w in p for p in words.values()))
+    }
+    best = max(left, key=lambda title: sum(value for word, value in weight.items() if word in words[title]))
+    seen.add(best)
+    return f"{best}\n{pages[best]}"
 
 
 def run_agent(items: list[dict], reply, steps: int = 8) -> list[tuple[str, int]]:
-    """Let the model call tools until it answers. reply maps items to (text, tokens) and is called once per step."""
+    """Let the model search until it answers. reply maps items to (text, tokens) and is called once per step."""
     chats = [{**item, "messages": list(item["messages"])} for item in items]
-    opened: list[set[str]] = [set() for _ in items]
+    seen: list[set[str]] = [set() for _ in items]
     said: list[list[str]] = [[] for _ in items]
     tokens = [0] * len(items)
     active = list(range(len(items)))
@@ -126,7 +124,7 @@ def run_agent(items: list[dict], reply, steps: int = 8) -> list[tuple[str, int]]
             tokens[i] += count
             if "Answer:" in text or "<tool_call>" not in text:
                 continue
-            results = [use_tool(items[i]["pages"], opened[i], *call) for call in tool_calls(text) or []]
+            results = [search(items[i]["pages"], seen[i], *call) for call in tool_calls(text) or []]
             chats[i]["messages"].append({"role": "assistant", "content": text})
             chats[i]["messages"] += [
                 {"role": "tool", "content": r} for r in results or ["Error: the tool call could not be read."]
@@ -169,26 +167,30 @@ def tool_items(read_lines) -> list[dict]:
 
 
 def agent_items(rows) -> list[dict]:
-    """HotpotQA questions. Each needs facts from two of its ten Wikipedia pages, which only the tools reveal."""
-
-    def tool(name: str, description: str, argument: str) -> dict:
-        parameters = {"type": "object", "properties": {argument: {"type": "string"}}, "required": [argument]}
-        return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
-
-    tools = [
-        tool("search", "Find Wikipedia pages. Returns the titles of the three best matches.", "query"),
-        tool("open_page", "Read a Wikipedia page, given its exact title.", "title"),
-    ]
+    """HotpotQA questions. Each needs facts from two of its ten Wikipedia pages, which only the search tool reveals."""
+    function = {
+        "name": "search",
+        "description": "Search Wikipedia. Returns the best matching page. Search again to get other pages.",
+        "parameters": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
+    }
     items = []
     for r in rows:
         pages = dict(zip(r["context"]["title"], map("".join, r["context"]["sentences"]), strict=True))
         if sum(map(len, pages.values())) <= 12000:  # all pages together must fit the context used here
             prompt = (
-                f"Question: {r['question']}\n\nUse the tools to find the facts. You may need more than one page. When you "
+                f"Question: {r['question']}\n\nUse the search tool to find the facts. You may need more than one search. When you "
                 "know the answer, reply with only: Answer: <the shortest exact answer, or yes or no>"
             )
             messages = [{"role": "user", "content": prompt}]
-            items.append({"id": r["id"], "messages": messages, "tools": tools, "pages": pages, "gold": [r["answer"]]})
+            items.append(
+                {
+                    "id": r["id"],
+                    "messages": messages,
+                    "tools": [{"type": "function", "function": function}],
+                    "pages": pages,
+                    "gold": [r["answer"]],
+                }
+            )
     return items
 
 

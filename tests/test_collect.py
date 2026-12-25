@@ -78,7 +78,7 @@ def play(*turns):
 
     class Tokenizer:
         def apply_chat_template(self, chat, tools, **_):
-            assert [t["function"]["name"] for t in tools] == ["search", "open_page"]
+            assert [t["function"]["name"] for t in tools] == ["search"]
             seen.append([m["content"] for m in chat])
             return ""
 
@@ -91,33 +91,30 @@ def play(*turns):
 def test_agent_looks_things_up_over_several_turns():
     text, tokens, seen = play(
         reply(("search", {"query": "the film Ed Wood"})),
-        reply(("open_page", {"title": "ed wood (film)"}), ("open_page", {"title": "Tim Burton"})),
-        "Answer: burbank.",
+        reply(("search", {"query": "Tim Burton"}), ("search", {"query": "Tim Burton"})),
+        "Answer: He was born in burbank.",
     )
-    assert "Burton was born" not in seen[0][0]  # the question alone does not reveal the pages
-    assert seen[1][-1].startswith("Best matching pages: Ed Wood (film)")
-    assert seen[2][-2:] == [PAGES["Ed Wood (film)"], PAGES["Tim Burton"]]
+    assert "Tim Burton" not in seen[0][0]  # the question alone does not reveal the pages
+    assert seen[1][-1] == "Ed Wood (film)\nA film by Tim Burton."
+    assert seen[2][-2] == "Tim Burton\nBurton was born in Burbank."
+    assert seen[2][-1].split("\n")[0] in {"Burbank", "Paris"}  # a page is never shown twice
     assert tokens == 15
     assert grade("agent", text, ["Burbank"])
 
 
-def test_agent_can_recover_from_bad_calls():
+def test_agent_can_recover_from_bad_calls_and_runs_out_of_pages():
     text, _, seen = play(
         "<tool_call>{broken</tool_call>",
         reply(("fly", {"to": "Burbank"})),
         reply(("search", "Ed Wood")),
-        reply(("open_page", {"title": "London"})),
-        reply(("open_page", {"title": "Paris"})),
-        reply(("open_page", {"title": "Paris"})),
+        reply(*[("search", {"query": "city"})] * 5),
         "Answer: Burbank",
     )
-    assert [chat[-1].split(".")[0] for chat in seen[1:]] == [
-        "Error: the tool call could not be read",
-        "Error: use search with a query or open_page with a title",
-        "Error: use search with a query or open_page with a title",
-        "Error: no page has that title",
-        "A big city",
-        "You have already opened this page",
+    assert [chat[-1] for chat in seen[1:]] == [
+        "Error: the tool call could not be read.",
+        "Error: call search with a query.",
+        "Error: call search with a query.",
+        "There are no more pages.",
     ]
     assert grade("agent", text, ["Burbank"])
 
@@ -129,7 +126,16 @@ def test_agent_stops_after_eight_replies_or_without_a_call():
     assert not grade("agent", play("It is Burbank.")[0], ["Burbank"])
 
 
-@pytest.mark.parametrize("text", ["Answer: Burbank, not Paris", "Answer:", "Answer: yes\nAnswer: no"])
-def test_agent_answer_must_match_exactly(text):
-    assert not grade("agent", text, ["Burbank"])
-    assert not grade("agent", text, ["yes"])
+@pytest.mark.parametrize(
+    ("text", "gold", "ok"),
+    [
+        ("Answer: UB40 has more members.", "UB40", True),
+        ("Answer: Paris\n---\nAnswer: Rome", "Paris", False),  # only the last answer counts
+        ("Paris", "Paris", False),
+        ("Answer: Yes, both are.", "yes", True),
+        ("Answer: There is no difference, so yes", "no", False),
+        ("Answer:", "no", False),
+    ],
+)
+def test_agent_answers(text, gold, ok):
+    assert grade("agent", text, [gold]) is ok
