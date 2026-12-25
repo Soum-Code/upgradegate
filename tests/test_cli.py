@@ -87,6 +87,12 @@ def test_ten_runs_are_read_in_number_order(run_file, tmp_path, capsys):
     assert main(["gate", "--baseline", base, "--candidate", str(tmp_path / "c*.jsonl"), "--margin", "0.05"]) == 0
 
 
+def test_comparing_a_setup_with_itself_is_an_error(run_file, tmp_path, capsys):
+    a = run_file("a.jsonl", np.ones(200))
+    assert main(["gate", "--baseline", a, "--candidate", str(tmp_path / "*.jsonl"), "--margin", "0.05"]) == 3
+    assert "baseline and candidate" in capsys.readouterr().err
+
+
 def test_same_file_twice_is_an_error(run_file, capsys):
     a = run_file("a.jsonl", [1, 1])
     assert main(["gate", "--baseline", a, a, "--candidate", a, "--margin", "0.05"]) == 3

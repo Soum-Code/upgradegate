@@ -110,7 +110,8 @@ One of the 26 reported verdicts changed: the repetition penalty on 1.5B tool cal
 
 ## Third change: a range for the true loss
 
-The gate now also prints which true losses the data does not rule out. It repeats its own tests at other margins, so no verdict or
+The gate now also prints which true losses the data does not rule out. (Since the third review it uses every usable answer, not only
+those up to the verdict.) It repeats its own tests at other margins, so no verdict or
 question count changes. In 14 simulated cases with 100 or 600 questions, each limit was wrong at most 2.3% of the time (5% allowed).
 
 At the same time the comparison tests in `scripts/simulate.py` and `scripts/analyse.py` got the same variance and one-grade
@@ -120,6 +121,8 @@ correction as the gate's final test. Before that, the comparison favoured Upgrad
 this section. The final versions are covered by `scripts/simulate.py` and the tests.
 
 # Third round: stopping early on a live GPU
+
+**Status:** not run yet; waiting for GPU quota.
 
 Written on 25 December 2026, before the run. Until now early stopping was only replayed from recorded answers.
 

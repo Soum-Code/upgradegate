@@ -16,17 +16,23 @@ EXIT = {"PASS": 0, "FAIL": 1, "UNDECIDED": 2}
 BAD_INPUT = 3
 
 
-def read_runs(paths: list[Path], planned: list[str] | None = None) -> tuple[list[str], np.ndarray]:
-    """Read JSONL files of {"id", "correct"} rows into sorted ids and a (runs, items) score matrix.
-
-    With planned ids, files may be unfinished and missing answers become NaN.
-    """
+def expand(paths: list[Path]) -> list[Path]:
+    """Resolve wildcards and put the run files in number order."""
     # PowerShell passes wildcards through unexpanded
     paths = [Path(match) for path in paths for match in sorted(glob(str(path))) or [path]]
     # r2 before r10, because `order` numbers the runs; the shell may already have sorted them the other way
     paths.sort(key=lambda path: [int(x) if x.isdecimal() else x for x in re.split(r"([0-9]+)", str(path))])
     if len({path.resolve() for path in paths}) != len(paths):
         raise ValueError("the same run file is listed twice")
+    return paths
+
+
+def read_runs(paths: list[Path], planned: list[str] | None = None) -> tuple[list[str], np.ndarray]:
+    """Read JSONL files of {"id", "correct"} rows into sorted ids and a (runs, items) score matrix.
+
+    With planned ids, files may be unfinished and missing answers become NaN.
+    """
+    paths = expand(paths)
     runs = []
     for path in paths:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -53,6 +59,8 @@ def item_order(count: int, seed: int) -> np.ndarray:
 
 
 def gate(args: argparse.Namespace) -> int:
+    if {p.resolve() for p in expand(args.baseline)} & {p.resolve() for p in expand(args.candidate)}:
+        raise ValueError("the same file is given as baseline and candidate")
     ids, baseline = read_runs(args.baseline)
     candidate = read_runs(args.candidate, ids)[1]
     planned = len(ids)
@@ -68,11 +76,10 @@ def gate(args: argparse.Namespace) -> int:
     result = decide(old, new, args.margin, args.alpha, planned)
     print(f"{result.verdict} after {result.items_used} of {planned} items")
     print(f"observed accuracy loss {result.observed_loss:+.1%}, allowed {args.margin:.1%}")
-    used = (old - new)[: result.items_used]
-    low, high = loss_range(used, args.margin, args.alpha, planned)
-    print(f"true loss between {low:+.1%} and {high:+.1%} (each limit {1 - args.alpha:.0%} sure)")
     if ready > result.items_used:
         print(f"loss over all {ready} usable items {(old - new).mean():+.1%} (not part of the verdict)")
+    low, high = loss_range(old - new, args.margin, args.alpha, planned)
+    print(f"true loss between {low:+.1%} and {high:+.1%} (each limit {1 - args.alpha:.0%} sure, from {ready} items)")
     print(f"evidence needed {2 / args.alpha:.0f}: pass {result.pass_evidence:.3g}, fail {result.fail_evidence:.3g}")
     if result.final_z is not None:
         needed = stats.norm.ppf(1 - args.alpha / 2)

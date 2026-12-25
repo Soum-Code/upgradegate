@@ -8,7 +8,8 @@ Items are paired: loss = baseline score - candidate score, in [-1, 1]. Two bets 
 Under its null each bet is a nonnegative supermartingale starting at 1, so by Ville's inequality it reaches 2/alpha
 with probability at most alpha/2 however often it is checked. If neither does by the last planned item, one paired test
 at level alpha/2 decides. Together each kind of wrong verdict stays within alpha: exactly for early stops, and by a
-large-sample approximation for the last test. Items must be in random order, and their number fixed in advance.
+large-sample approximation for the last test. Items must be in random order, independent of each other
+(no reworded copies of one question), and their number fixed in advance.
 """
 
 from dataclasses import dataclass
@@ -94,9 +95,9 @@ def final_test(loss: np.ndarray, margin: float) -> float:
 
 
 def loss_range(loss: np.ndarray, margin: float, alpha: float, planned: int, step: float = 0.002) -> tuple[float, float]:
-    """Lowest and highest true loss that the items used so far do not rule out, each wrong with probability at most alpha.
+    """Lowest and highest true loss that the items so far do not rule out, each wrong with probability at most alpha.
 
-    Repeats the gate's own tests at other margins, so it stays valid when the gate stopped early. Scanning inwards from
+    Repeats the gate's own tests at other margins, so it stays valid however many items are in, before or after a verdict. Scanning inwards from
     both ends and rounding outwards needs no assumption that the tests agree from one margin to the next.
     """
 
@@ -113,7 +114,9 @@ def loss_range(loss: np.ndarray, margin: float, alpha: float, planned: int, step
     limits = limits[np.abs(limits) < 1 - step / 2]
     high = next((x for x in limits[::-1] if not ruled_out(x, 1)), limits[0])
     low = next((x for x in limits if not ruled_out(x, -1)), limits[-1])
-    return float(max(low - step, -1)), float(min(high + step, 1))
+    # a lucky start that later items contradict can cross the limits; swapping them only widens the range
+    low, high = sorted((low - step, high + step))
+    return float(max(low, -1)), float(min(high, 1))
 
 
 @dataclass(frozen=True)

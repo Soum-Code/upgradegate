@@ -66,6 +66,20 @@ def test_loss_range_holds_the_true_loss_when_the_gate_stops_early(drop, disagree
     assert too_low <= 11 and too_high <= 11
 
 
+def test_more_answers_narrow_the_loss_range():
+    baseline, candidate = paired(np.random.default_rng(9), 800, 0.0, 0.06)
+    loss, used = baseline * 1.0 - candidate, decide(baseline, candidate, 0.05).items_used
+    early, finished = loss_range(loss[:used], 0.05, 0.05, 800), loss_range(loss, 0.05, 0.05, 800)
+    assert used < 800
+    assert early[0] < finished[0] < finished[1] < early[1] <= 0.05
+
+
+def test_loss_range_is_never_inverted():
+    # harmless at first, then much worse
+    low, high = loss_range(np.repeat([0.0, 1.0], [300, 300]), 0.05, 0.05, 600)
+    assert low < high
+
+
 def test_loss_range_agrees_with_the_verdict():
     rng = np.random.default_rng(8)
     for drop in (0.0, 0.05, 0.12):

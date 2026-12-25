@@ -28,7 +28,15 @@ tool calls (1,500 single-turn questions from the
 Five points is a loose limit, fixed before the full runs. For the 7B model on SQuAD it would allow errors to rise from 6% to 11%, so
 choose a tighter one for real use. A PASS does not mean no loss: the penalty on 1.5B SQuAD passed with a real loss of 2.1 points.
 
-The two models ship different penalties, so that row does not separate model size from penalty strength.
+At tighter limits the two 7B formats differ. These are the ranges `gate` prints for the true loss, in points. A limit chosen after
+seeing the results is a description, not a release decision.
+
+| 7B change | GSM8K | SQuAD | Tool calls | Would pass a 1-point limit | Would pass a 2-point limit |
+|---|---:|---:|---:|---|---|
+| 8-bit weights | -1.6 to 0.0 | -0.6 to +0.2 | -0.8 to +0.2 | all three | all three |
+| 4-bit weights | -0.4 to +2.2 | -0.4 to +1.8 | -1.6 to +1.4 | none | SQuAD and tool calls |
+
+The two models ship different penalties, so that row in the first table does not separate model size from penalty strength.
 
 Other changes, tested on the 1.5B model only:
 
@@ -104,13 +112,14 @@ upgradegate gate --baseline data/vllm-fp16__gsm8k__*.jsonl --candidate data/vllm
 ```
 PASS after 157 of 1319 items
 observed accuracy loss -1.9%, allowed 5.0%
-true loss between -7.2% and +5.0% (each limit 95% sure)
 loss over all 1319 usable items +0.7% (not part of the verdict)
+true loss between -0.6% and +2.0% (each limit 95% sure, from 1319 items)
 evidence needed 40: pass 41.8, fail 0.0429
 ```
 
-The range says which true losses the questions used so far do not rule out. Each end is wrong at most 5% of the time, even when the
-gate stops early. After an early PASS the upper end sits near the limit, because the gate stops as soon as it can rule out more.
+The range says which true losses the answers do not rule out. Each end is wrong at most 5% of the time, whenever you look. It uses
+every answer up to the first missing one, so it narrows if you keep going after the verdict. If you stop at an early PASS, the
+upper end sits near the limit.
 
 Each file is one run, with one line per question: `{"id": "q1", "correct": true}`. Scores between 0 and 1 also work for `gate`.
 The candidate may only contain questions that the baseline has.
@@ -120,7 +129,7 @@ The candidate may only contain questions that the baseline has.
 | 0 | PASS: the loss is shown to be below the margin |
 | 1 | FAIL: the loss is shown to be above the margin |
 | 2 | UNDECIDED: not enough evidence, so do not release |
-| 3 | bad input or options |
+| 3 | bad input or options, including the same file on both sides |
 
 - `upgradegate noise run1.jsonl run2.jsonl` measures how much an unchanged setup disagrees with itself.
 - `upgradegate plan --margin 0.05 --disagreement 0.12 --expected-loss 0.02` estimates how many questions UpgradeGate needs to pass
@@ -168,7 +177,7 @@ results. Trying several seeds and keeping the best verdict removes the guarantee
 For each question, the loss is the baseline score minus the candidate score. UpgradeGate places two running bets: one wins if the
 loss is below the margin, the other if it is above. A bet that should not win has at most a 2.5% chance of ever growing 40-fold
 (Ville's inequality), so reaching 40 is the evidence needed to stop. If neither bet gets there by the last planned question, one
-paired test uses the other 2.5%. Early stops therefore have an exact guarantee; the last test is a large-sample approximation
+paired test uses the other 2.5%. Early stops therefore have an exact guarantee if questions are independent; the last test is a large-sample approximation
 whose exact error was at most 2.6% in every case I computed (20 to 700 questions, limits of 1 to 10 points). Half of each stake is spread over 19 bet sizes, which
 settles clear cases early; the other half is sized for the planned number of questions, which helps with close ones. The code is in
 [gate.py](src/upgradegate/gate.py).
@@ -188,11 +197,14 @@ settles clear cases early; the other half is sized for the planned number of que
 - Tool calls are single-turn. There is no multi-step agent test.
 - The tool-call grader is a simplified version of the official one, so its scores are not leaderboard scores.
 - The 7B baseline ran on two GPUs and its quantised versions on one, so those comparisons include that difference too.
+- Questions must be independent. If many are reworded copies of each other, wrong passes rise: to about 14% in a simulation with five
+  versions of each question that mostly succeed or fail together. Keep one version, or average the versions into one score.
 - The verdict is about questions like the ones tested, not about all production traffic.
 - The 8-bit and 4-bit results are for two specific published checkpoints, not for those formats in general.
 - The vLLM and Transformers runs used different PyTorch versions (2.14 and 2.11).
 - It needs answers that can be graded automatically.
-- `scripts/collect.py` does not stop early: it answers every question. Early stopping was tested by replaying its recorded answers.
+- The early-stopping results above come from replaying recorded answers. A [live GPU run](docs/protocol.md#third-round-stopping-early-on-a-live-gpu)
+  is written (`scripts/jobs/live.json`) but has not run yet.
 - `data/` holds grades, not the answer texts. So the counts of changed texts and dropped arguments above cannot be rechecked from
   this repository.
 
