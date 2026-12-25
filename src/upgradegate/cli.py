@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import sys
 from glob import glob
 from pathlib import Path
@@ -9,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from upgradegate.gate import decide, items_needed, rerun_noise
+from upgradegate.gate import decide, items_needed, loss_range, rerun_noise
 
 EXIT = {"PASS": 0, "FAIL": 1, "UNDECIDED": 2}
 BAD_INPUT = 3
@@ -22,6 +23,8 @@ def read_runs(paths: list[Path], planned: list[str] | None = None) -> tuple[list
     """
     # PowerShell passes wildcards through unexpanded
     paths = [Path(match) for path in paths for match in sorted(glob(str(path))) or [path]]
+    # r2 before r10, because `order` numbers the runs; the shell may already have sorted them the other way
+    paths.sort(key=lambda path: [int(x) if x.isdecimal() else x for x in re.split(r"([0-9]+)", str(path))])
     if len({path.resolve() for path in paths}) != len(paths):
         raise ValueError("the same run file is listed twice")
     runs = []
@@ -65,6 +68,9 @@ def gate(args: argparse.Namespace) -> int:
     result = decide(old, new, args.margin, args.alpha, planned)
     print(f"{result.verdict} after {result.items_used} of {planned} items")
     print(f"observed accuracy loss {result.observed_loss:+.1%}, allowed {args.margin:.1%}")
+    used = (old - new)[: result.items_used]
+    low, high = loss_range(used, args.margin, args.alpha, planned)
+    print(f"true loss between {low:+.1%} and {high:+.1%} (each limit {1 - args.alpha:.0%} sure)")
     if ready > result.items_used:
         print(f"loss over all {ready} usable items {(old - new).mean():+.1%} (not part of the verdict)")
     print(f"evidence needed {2 / args.alpha:.0f}: pass {result.pass_evidence:.3g}, fail {result.fail_evidence:.3g}")
@@ -73,6 +79,8 @@ def gate(args: argparse.Namespace) -> int:
         print(f"final paired test: z {result.final_z:+.2f}, PASS needs {needed:+.2f}, FAIL needs {-needed:+.2f}")
     if ready < planned:
         print(f"unfinished: answers are complete up to item {ready} of {planned} in test order; later ones are ignored")
+    elif result.verdict == "UNDECIDED":
+        print("adding questions and rerunning would raise the error rate; a retry needs new questions")
     if min(len(baseline), len(candidate)) == 1:
         print("warning: only one run of a setup, so noise shared by that whole run is not controlled")
     return EXIT[result.verdict]
@@ -116,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(run=gate)
     p = commands.add_parser("order", help="list the questions in test order, to stop a candidate run early")
     p.add_argument("--baseline", type=Path, nargs="+", required=True, help="the files you will give to gate")
-    p.add_argument("--runs", type=int, default=1, help="number of candidate runs")
+    p.add_argument("--runs", type=int, default=1, help="number of candidate runs; run N is the Nth file by name")
     p.add_argument("--seed", type=int, default=0, help="the seed you will give to gate")
     p.set_defaults(run=order)
     p = commands.add_parser("noise", help="compare reruns of one unchanged setup")

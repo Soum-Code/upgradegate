@@ -53,8 +53,12 @@ compacted into `data/` (1.5B) and `data/7b/`. Found weakness: UpgradeGate return
 fixed-size and group-sequential tests failed in every order. The gate, changed twice since, now fails it in every order too.
 
 Independent review (25 December 2026, one fresh agent plus one trying to refute it). Fixed: the command line could not stop early,
-and rerunning it on growing files raised wrong passes at the margin to about 35%; `plan` sized a different test; the same file
+and rerunning it on growing files raised wrong passes at the margin to about 35% (about 25% with the current gate); `plan` sized a different test; the same file
 could be listed twice; the README overstated the speed advantage. Later fixed for the most part: weaker than a fixed-size test when
 every answer is already graded. Known and not fixed: answer texts are not in the repository; the collector does not stop early.
+
+Second independent review (same day, new agents). Fixed: no range for the true loss; rival tests in the comparison used a cruder
+formula than the gate; ten or more runs were read in the wrong order; no warning against extending after UNDECIDED; two GPU figures.
+Known and not fixed: `plan` assumes zero true loss; the code for the design comparisons is not in the repository.
 
 Not done: a multi-step agent workload, other model families, other GPUs, Docker (not needed for a small Python package).

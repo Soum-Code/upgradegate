@@ -88,9 +88,9 @@
      "median_items": 1319
     },
     "group_sequential": {
-     "PASS": 0.001,
+     "PASS": 0.0,
      "FAIL": 0.0,
-     "UNDECIDED": 0.999,
+     "UNDECIDED": 1.0,
      "median_items": 1319
     },
     "fixed_size": {
@@ -140,7 +140,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 264
+     "median_items": 528
     },
     "fixed_size": {
      "PASS": 1.0,
@@ -187,8 +187,8 @@
     },
     "group_sequential": {
      "PASS": 0.001,
-     "FAIL": 0.002,
-     "UNDECIDED": 0.997,
+     "FAIL": 0.001,
+     "UNDECIDED": 0.998,
      "median_items": 1319
     },
     "fixed_size": {
@@ -333,9 +333,9 @@
      "median_items": 1319
     },
     "group_sequential": {
-     "PASS": 0.034,
+     "PASS": 0.025,
      "FAIL": 0.0,
-     "UNDECIDED": 0.966,
+     "UNDECIDED": 0.975,
      "median_items": 1319
     },
     "fixed_size": {
@@ -483,7 +483,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,
@@ -529,9 +529,9 @@
      "median_items": 1500
     },
     "group_sequential": {
-     "PASS": 0.016,
+     "PASS": 0.011,
      "FAIL": 0.0,
-     "UNDECIDED": 0.984,
+     "UNDECIDED": 0.989,
      "median_items": 1500
     },
     "fixed_size": {
@@ -581,7 +581,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,
@@ -775,14 +775,14 @@
     },
     "group_sequential": {
      "PASS": 0.0,
-     "FAIL": 0.105,
-     "UNDECIDED": 0.895,
+     "FAIL": 0.071,
+     "UNDECIDED": 0.929,
      "median_items": 1500
     },
     "fixed_size": {
      "PASS": 0.0,
-     "FAIL": 0.024,
-     "UNDECIDED": 0.976,
+     "FAIL": 0.002,
+     "UNDECIDED": 0.998,
      "median_items": 1500
     }
    },
@@ -826,7 +826,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,

@@ -23,11 +23,18 @@ def boundary(rng: np.random.Generator, shape: float) -> np.ndarray:
     return c * (LOOKS / k) ** shape
 
 
-def z_scores(loss: np.ndarray, sizes: np.ndarray) -> np.ndarray:
-    """Evidence that the loss is below the margin, at each sample size."""
+def z_scores(loss: np.ndarray, sizes: np.ndarray, plain: bool = False) -> np.ndarray:
+    """Evidence that the loss is below the margin, at each sample size.
+
+    Uses the same variance and one-grade correction as the gate's final test, unless plain asks for the textbook formula.
+    """
     mean = loss.cumsum(axis=1)[:, sizes - 1] / sizes
     square = (loss**2).cumsum(axis=1)[:, sizes - 1] / sizes
-    return (MARGIN - mean) / np.sqrt(np.maximum(square - mean**2, 1e-12) / sizes)
+    gap = MARGIN - mean
+    if plain:
+        return gap / np.sqrt(np.maximum(square - mean**2, 1e-12) / sizes)
+    gap = np.sign(gap) * np.maximum(np.abs(gap) - 1 / sizes, 0)
+    return gap / np.sqrt((np.maximum(square, MARGIN) - MARGIN**2) / sizes)
 
 
 def first(hit_pass: np.ndarray, hit_fail: np.ndarray, sizes: np.ndarray) -> dict:
@@ -57,7 +64,7 @@ def scenario(seed: int, row: dict, bounds: np.ndarray, pocock: np.ndarray) -> di
     ours = [decide(x > 0, x < 0, MARGIN, ALPHA) for x in loss]
     verdicts, used = np.array([d.verdict for d in ours]), np.array([d.items_used for d in ours])
     crit = stats.norm.ppf(1 - ALPHA)
-    zp, zl, zf = z_scores(loss, peeks), z_scores(loss, looks), z_scores(loss, np.array([ITEMS]))
+    zp, zl, zf = z_scores(loss, peeks, plain=True), z_scores(loss, looks), z_scores(loss, np.array([ITEMS]))
     raw = MARGIN - loss.mean(axis=1, keepdims=True)
     return {
         "upgradegate": {

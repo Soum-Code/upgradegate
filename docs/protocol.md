@@ -107,3 +107,14 @@ losses near the margin. An even split was the only one that met all of it.
 | Real 1.5B tool calls with the penalty: FAIL over 1,000 orders | 53% | 100% |
 
 One of the 26 reported verdicts changed: the repetition penalty on 1.5B tool calls went from UNDECIDED to FAIL.
+
+## Third change: a range for the true loss
+
+The gate now also prints which true losses the data does not rule out. It repeats its own tests at other margins, so no verdict or
+question count changes. In 14 simulated cases with 100 or 600 questions, each limit was wrong at most 2.3% of the time (5% allowed).
+
+At the same time the comparison tests in `scripts/simulate.py` and `scripts/analyse.py` got the same variance and one-grade
+correction as the gate's final test. Before that, the comparison favoured UpgradeGate.
+
+**Not in the repository:** the code behind the comparisons of replacement bets and of error splits, and behind the coverage figures in
+this section. The final versions are covered by `scripts/simulate.py` and the tests.

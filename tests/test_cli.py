@@ -77,6 +77,16 @@ def test_unfinished_candidate_runs(run_file, capsys):
     assert code == 3 and "test order" in gap.err
 
 
+def test_ten_runs_are_read_in_number_order(run_file, tmp_path, capsys):
+    base = run_file("base.jsonl", np.ones(300))
+    assert main(["order", "--baseline", base, "--runs", "10"]) == 0
+    places = [json.loads(line) for line in capsys.readouterr().out.splitlines()][:200]
+    for run in range(1, 11):
+        ids = [int(p["id"][1:]) for p in places if p["run"] == run]
+        run_file(f"c{run}.jsonl", np.ones(len(ids)), ids=ids)
+    assert main(["gate", "--baseline", base, "--candidate", str(tmp_path / "c*.jsonl"), "--margin", "0.05"]) == 0
+
+
 def test_same_file_twice_is_an_error(run_file, capsys):
     a = run_file("a.jsonl", [1, 1])
     assert main(["gate", "--baseline", a, a, "--candidate", a, "--margin", "0.05"]) == 3

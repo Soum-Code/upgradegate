@@ -238,7 +238,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,
@@ -287,7 +287,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,
@@ -336,7 +336,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,
@@ -434,7 +434,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,
@@ -483,7 +483,7 @@
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 300
+     "median_items": 600
     },
     "fixed_size": {
      "PASS": 1.0,

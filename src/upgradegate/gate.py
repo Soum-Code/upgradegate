@@ -87,10 +87,33 @@ def final_test(loss: np.ndarray, margin: float) -> float:
     pass small samples far too easily. For the same reason one whole grade is held back from the gap (a continuity
     correction).
     """
-    variance = max((loss**2).mean(), margin) - margin**2
+    variance = max((loss**2).mean(), abs(margin), 1 / len(loss)) - margin**2
     gap = margin - loss.mean()
     gap = np.sign(gap) * max(abs(gap) - 1 / len(loss), 0)
     return float(gap / np.sqrt(variance / len(loss)))
+
+
+def loss_range(loss: np.ndarray, margin: float, alpha: float, planned: int, step: float = 0.002) -> tuple[float, float]:
+    """Lowest and highest true loss that the items used so far do not rule out, each wrong with probability at most alpha.
+
+    Repeats the gate's own tests at other margins, so it stays valid when the gate stopped early. Scanning inwards from
+    both ends and rounding outwards needs no assumption that the tests agree from one margin to the next.
+    """
+
+    critical = stats.norm.ppf(1 - alpha / 2)
+
+    def ruled_out(limit: float, side: int) -> bool:
+        """side 1: the loss is below limit. side -1: it is above."""
+        if wealth(side * (limit - loss), 1 - side * limit, alpha / 2, planned).max() >= 2 / alpha:
+            return True
+        return len(loss) == planned and side * final_test(loss, limit) >= critical
+
+    steps = np.arange(np.ceil((-1 - margin) / step), np.floor((1 - margin) / step) + 1)
+    limits = margin + steps * step
+    limits = limits[np.abs(limits) < 1 - step / 2]
+    high = next((x for x in limits[::-1] if not ruled_out(x, 1)), limits[0])
+    low = next((x for x in limits if not ruled_out(x, -1)), limits[-1])
+    return float(max(low - step, -1)), float(min(high + step, 1))
 
 
 @dataclass(frozen=True)
