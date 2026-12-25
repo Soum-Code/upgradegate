@@ -12,7 +12,11 @@ baseline is always vLLM with 16-bit weights. Tasks: GSM8K (maths, 1,319 question
 tool calls (1,500 single-turn questions from the
 [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html)).
 
-**4-bit weights cost the 7B model less than 5 points on every task; on the 1.5B model that could not be shown.** Each cell is the change in points and the verdict.
+**4-bit weights cost the 7B model less than 5 points on every task; on the 1.5B model that could not be shown.**
+
+![Chart of the accuracy change in points, with 95% intervals, against a 5-point loss limit, on GSM8K, SQuAD and tool calls. The 7B model passes all nine comparisons, with changes between -0.7 and +0.6. The 1.5B model passes all three tasks with 8-bit weights, is undecided on all three with 4-bit weights (-5.1, -4.3, -6.5), and with the repetition penalty is undecided on GSM8K (-4.6), passes SQuAD (-2.1) and fails tool calls (-7.1).](results/changes.svg)
+
+Each cell is the change in points and the verdict.
 
 | Change | Model | GSM8K | SQuAD | Tool calls |
 |---|---|---:|---:|---:|
@@ -166,8 +170,8 @@ answers, and the missing chat template failed SQuAD after 850 of 1,500.
 - Do not shorten the baseline to match. With both files growing together and a check every 50 answers, wrong
   passes at the limit rose from 3-4% to about 25% in a simulation (its code is not in this repository).
 - The gate stops at the first missing answer, so a failed question must be answered or graded wrong before it can go on.
-- After a finished UNDECIDED, do not add questions and run again: each extension adds wrong passes (3.0% became 5.5% after two in one
-  simulation). Retry with new questions, and split the 5% between the attempts.
+- After a finished UNDECIDED, do not add questions and run again: each extension adds wrong passes. In a simulation that started with
+  500 questions and added 500 each time, they rose from 3.3% to 4.6% and then 5.9%. Retry with new questions, and split the 5% between the attempts.
 
 Choose the margin, error rate, seed and number of questions before you see the candidate's
 results. Trying several seeds and keeping the best verdict removes the guarantee.
@@ -195,11 +199,12 @@ settles clear cases early; the other half is sized for the planned number of que
 
 - One model family at two sizes, one GPU type and three tasks. Larger models or production GPUs may behave differently.
 - The tool-call results are single-turn. A [multi-step agent test](docs/protocol.md#fourth-round-a-multi-step-agent) is written
-  (`scripts/jobs/agent-*.json`) but has not run on a GPU yet, so there are no agent results.
+  (`scripts/jobs/agent-7b-*.json`) but has not run on a GPU yet, so there are no agent results.
 - The tool-call grader is a simplified version of the official one, so its scores are not leaderboard scores.
 - The 7B baseline ran on two GPUs and its quantised versions on one, so those comparisons include that difference too.
-- Questions must be independent. If many are reworded copies of each other, wrong passes rise: to about 14% in a simulation with five
-  versions of each question that mostly succeed or fail together. Keep one version, or average the versions into one score.
+- Questions must be independent. If many are reworded copies of each other, wrong passes rise: to 13-17% in a simulation with five
+  versions of each question that mostly succeed or fail together. Keep one version, or average the versions into one score (2.4% in
+  the same simulation).
 - The verdict is about questions like the ones tested, not about all production traffic.
 - The 8-bit and 4-bit results are for two specific published checkpoints, not for those formats in general.
 - The vLLM and Transformers runs used different PyTorch versions (2.14 and 2.11).
@@ -215,12 +220,15 @@ settles clear cases early; the other half is sized for the planned number of que
 pip install -e . pytest ruff
 pytest
 python scripts/simulate.py
+python scripts/checks.py
 python scripts/analyse.py
 python scripts/analyse.py data/7b
+python scripts/chart.py
 python scripts/kaggle_run.py scripts/jobs/vllm.json
 ```
 
-The simulation takes about 30 seconds and each analysis about 10. The last command needs a Kaggle account and starts a private GPU
+`simulate.py` takes about 30 seconds, `checks.py` (the simulated claims about growing files, extensions, related questions and the
+range) about 5 minutes, and each analysis about 10 seconds. The last command needs a Kaggle account and starts a private GPU
 notebook. The full jobs are `vllm`, `hf`, `small-tools`, `7b-16bit` and `7b-quantised` in `scripts/jobs/`.
 
 The [project catalogue](docs/project-catalogue.md) explains how this idea was chosen.

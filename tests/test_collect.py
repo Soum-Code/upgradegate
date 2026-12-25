@@ -107,11 +107,13 @@ def test_agent_can_recover_from_bad_calls_and_runs_out_of_pages():
         "<tool_call>{broken</tool_call>",
         reply(("fly", {"to": "Burbank"})),
         reply(("search", "Ed Wood")),
+        reply((["search"], {"query": "Ed Wood"})) + "Answer: a guess before the result",
         reply(*[("search", {"query": "city"})] * 5),
         "Answer: Burbank",
     )
     assert [chat[-1] for chat in seen[1:]] == [
         "Error: the tool call could not be read.",
+        "Error: call search with a query.",
         "Error: call search with a query.",
         "Error: call search with a query.",
         "There are no more pages.",
@@ -132,6 +134,8 @@ def test_agent_stops_after_eight_replies_or_without_a_call():
         ("Answer: UB40 has more members.", "UB40", True),
         ("Answer: Paris\n---\nAnswer: Rome", "Paris", False),  # only the last answer counts
         ("Paris", "Paris", False),
+        ("**answer:** Paris", "Paris", True),
+        ("Answer: It could be any of Paris, Rome, London or Madrid", "Paris", False),
         ("Answer: Yes, both are.", "yes", True),
         ("Answer: There is no difference, so yes", "no", False),
         ("Answer:", "no", False),

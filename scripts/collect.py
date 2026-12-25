@@ -4,6 +4,7 @@ Each worker process loads one serving setup and performs its runs. One JSONL row
 """
 
 import base64
+import html
 import io
 import json
 import math
@@ -21,6 +22,7 @@ JOB = None  # replaced by kaggle_run.py
 OUT = Path("outcomes")
 ATTACHED = Path("/tmp/attached")  # files that kaggle_run.py sent along
 LOOSE = re.compile(r"[ ,./\-_*^'\"]")  # ignored when comparing text arguments
+ANSWER = re.compile("answer:", re.IGNORECASE)
 NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 
 
@@ -84,9 +86,12 @@ def grade(task: str, text: str, gold: list) -> bool:
     if task == "gsm8k":
         return last_number(text) == last_number(gold[0])
     if task == "agent":
-        text = text.rpartition("Answer:")[2] if "Answer:" in text else ""
+        words = normalise(ANSWER.split(text)[-1]).split() if ANSWER.search(text) else []
         if gold[0] in ("yes", "no"):  # "no" could appear anywhere in a sentence
-            return normalise(text).split()[:1] == gold
+            return words[:1] == gold
+        if len(words) > len(gold[0].split()) + 5:  # a long answer could list every candidate
+            return False
+        text = " ".join(words)
     answer = f" {normalise(text)} "
     return any(f" {normalise(g)} " in answer for g in gold)
 
@@ -99,12 +104,17 @@ def search(pages: dict[str, str], seen: set[str], name: str, arguments) -> str:
     left = [title for title in pages if title not in seen]
     if not left:
         return "There are no more pages."
-    words = {title: set(normalise(f"{title} {text}").split()) for title, text in pages.items()}
-    # a word counts for more the fewer pages contain it
+    text = {title: set(normalise(f"{title} {body}").split()) for title, body in pages.items()}
+    # a word counts for more the fewer pages contain it, and twice when it is in the title
     weight = {
-        w: math.log(len(pages) / n) for w in normalise(query).split() if (n := sum(w in p for p in words.values()))
+        w: math.log(1 + len(pages) / n) for w in normalise(query).split() if (n := sum(w in t for t in text.values()))
     }
-    best = max(left, key=lambda title: sum(value for word, value in weight.items() if word in words[title]))
+
+    def score(title: str) -> tuple[bool, float]:  # an exact title wins, as it does on Wikipedia
+        name = normalise(title)
+        return name == normalise(query), sum(v * ((w in text[title]) + (w in name.split())) for w, v in weight.items())
+
+    best = max(left, key=score)
     seen.add(best)
     return f"{best}\n{pages[best]}"
 
@@ -122,7 +132,7 @@ def run_agent(items: list[dict], reply, steps: int = 8) -> list[tuple[str, int]]
         for i, (text, count) in zip(active, replies, strict=True):
             said[i].append(text)
             tokens[i] += count
-            if "Answer:" in text or "<tool_call>" not in text:
+            if "<tool_call>" not in text:
                 continue
             results = [search(items[i]["pages"], seen[i], *call) for call in tool_calls(text) or []]
             chats[i]["messages"].append({"role": "assistant", "content": text})
@@ -167,7 +177,7 @@ def tool_items(read_lines) -> list[dict]:
 
 
 def agent_items(rows) -> list[dict]:
-    """HotpotQA questions. Each needs facts from two of its ten Wikipedia pages, which only the search tool reveals."""
+    """HotpotQA questions. Each needs facts from two of its ten Wikipedia pages, unless the model remembers them."""
     function = {
         "name": "search",
         "description": "Search Wikipedia. Returns the best matching page. Search again to get other pages.",
@@ -175,10 +185,12 @@ def agent_items(rows) -> list[dict]:
     }
     items = []
     for r in rows:
-        pages = dict(zip(r["context"]["title"], map("".join, r["context"]["sentences"]), strict=True))
+        pages = dict(
+            zip(map(html.unescape, r["context"]["title"]), map("".join, r["context"]["sentences"]), strict=True)
+        )
         if sum(map(len, pages.values())) <= 12000:  # all pages together must fit the context used here
             prompt = (
-                f"Question: {r['question']}\n\nUse the search tool to find the facts. You may need more than one search. When you "
+                f"Question: {r['question']}\n\nUse the search tool to find the facts. The answer needs facts from two pages, so search more than once. When you "
                 "know the answer, reply with only: Answer: <the shortest exact answer, or yes or no>"
             )
             messages = [{"role": "user", "content": prompt}]
@@ -312,7 +324,7 @@ def answer(setup: dict, tok, generate, items: list[dict], max_tokens: int, batch
 
 def command(*args: str) -> subprocess.CompletedProcess:
     done = subprocess.run([sys.executable, "-m", "upgradegate.cli", *args], check=False, capture_output=True, text=True)
-    if done.returncode == 3:
+    if done.returncode not in (0, 1, 2) or not done.stdout:  # a crash also exits with 1
         raise RuntimeError(done.stderr)
     return done
 

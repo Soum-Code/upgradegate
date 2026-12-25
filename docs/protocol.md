@@ -112,13 +112,15 @@ One of the 26 reported verdicts changed: the repetition penalty on 1.5B tool cal
 
 The gate now also prints which true losses the data does not rule out. (Since the third review it uses every usable answer, not only
 those up to the verdict.) It repeats its own tests at other margins, so no verdict or
-question count changes. In 14 simulated cases with 100 or 600 questions, each limit was wrong at most 2.3% of the time (5% allowed).
+question count changes. In 16 simulated cases with 100 or 600 questions, each limit was wrong at most 3.6%
+of the time (5% allowed), even when the user looks after every answer. An earlier version of this page said 2.3%, from code that was
+not kept. The code is now `scripts/checks.py` and the numbers are in `results/checks.json`.
 
 At the same time the comparison tests in `scripts/simulate.py` and `scripts/analyse.py` got the same variance and one-grade
 correction as the gate's final test. Before that, the comparison favoured UpgradeGate.
 
-**Not in the repository:** the code behind the comparisons of replacement bets and of error splits, and behind the coverage figures in
-this section. The final versions are covered by `scripts/simulate.py` and the tests.
+**Not in the repository:** the code behind the comparisons of replacement bets and of error splits. The final versions are
+covered by `scripts/simulate.py`, `scripts/checks.py` and the tests.
 
 # Third round: stopping early on a live GPU
 
