@@ -65,13 +65,10 @@ Third independent review (same day, new agents). Fixed: the loss range ignored a
 passed; related questions raise wrong passes and nothing said so; the 7B results were shown only at 5 points; a stale README line.
 
 In progress, both waiting for the weekly Kaggle GPU quota: live early stopping (`scripts/jobs/live.json`) and the multi-step agent
-round (`agent-small`, `agent-7b-16bit` and `agent-7b-quantised`).
+round (`agent-7b-16bit` and `agent-7b-quantised`). The 1.5B model proved too weak for the agent task in a laptop pilot.
+
+Fourth check (same day, new agents, on the agent task and simulations). Fixed: search often missed a page asked for by title; a guess
+in the same reply as a search ended the conversation; a crash of the gate could be read as FAIL; missing simulation code is now
+`scripts/checks.py`, which showed that extending after UNDECIDED is worse than documented (7.7%, not 5.5%).
 
 Not done: other model families, other GPUs, Docker (not needed for a small Python package).
-
-## Where the agent round stands (branch `agent-test`)
-
-First design (search returns titles, a second tool opens pages, exact-match grading) failed a laptop pilot: 1 of 30 right, because the
-1.5B model searched once and guessed. Second design: one search tool that returns the best page not seen yet; an answer counts if it
-contains the official one. Next: read its pilot, apply what the reviewers confirm, write the expectations in `docs/protocol.md`, merge,
-push, then queue `live`, `agent-small`, `agent-7b-16bit` and `agent-7b-quantised` on Kaggle.

@@ -142,3 +142,36 @@ in the same session, to compare the time and the verdict. One candidate run, mar
 
 Batches of 100 should use the GPU less well than one large batch, so I expect to save a smaller share of time than of questions. The
 last row also helps separate penalty strength from model size, because the 7B model was tested with 1.05.
+
+# Fourth round: a multi-step agent
+
+**Status:** not run yet; waiting for GPU quota.
+
+Written on 25 December 2026, before the run. All earlier tasks need one reply. Here a small error in one reply can spoil the next.
+
+**Task.** 1,500 HotpotQA questions (validation split, sampled with seed 0). Each was written to need facts from two Wikipedia pages.
+The model gets one `search` tool over the question's ten pages. A search returns the best matching page not shown yet. The
+conversation ends at the first reply without a tool call, or after eight replies.
+
+**Grading.** An answer is right when the text after the last "Answer:" contains the official answer and is at most five words longer.
+Yes/no answers must start with the right word. This is not HotpotQA's own score.
+
+**Same as before:** vLLM, greedy decoding, margin 5 points, alpha 5%, item order seed 0, five process starts per setup, the same
+analysis and reporting rules.
+
+**Known from pilots** on a laptop with llama.cpp, using spare questions that are not in the test:
+
+- The first design returned only page titles and wanted exact answers. The 1.5B model got 1 of 30 right, mostly by guessing after one
+  search. I changed the tool and the grading because of this.
+- With the changed design the 1.5B model still got only 7 of 40 right and usually searched once. A 5-point limit means little at that
+  score, so this round uses the 7B model only.
+- I then set a rule: run only if the 7B model scores 30-90% and searches at least twice on half the questions. A 4-bit 7B model got
+  25 of 40 right and searched at least twice on 34.
+
+| 7B setup | Expected |
+|---|---|
+| vllm-int8 | PASS |
+| vllm-awq4 | a larger loss than on single-turn tool calls (where it had none), but still PASS |
+| vllm-penalty (1.05) | a loss, because the penalty discourages copying names from the pages; verdict unknown |
+
+Also reported: accuracy by number of searches, because a model may know an answer or guess it without looking it up.
