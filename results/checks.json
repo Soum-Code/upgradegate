@@ -19,12 +19,12 @@
    },
    "result": {
     "wrong_pass": {
-     "rate": 0.0975,
-     "standard_error": 0.0066
+     "rate": 0.25,
+     "standard_error": 0.0097
     },
     "wrong_fail": {
-     "rate": 0.0495,
-     "standard_error": 0.0049
+     "rate": 0.0915,
+     "standard_error": 0.0064
     }
    }
   },
@@ -36,11 +36,45 @@
    },
    "result": {
     "wrong_pass": {
-     "rate": 0.0335,
-     "standard_error": 0.004
+     "rate": 0.026,
+     "standard_error": 0.0036
     },
     "wrong_fail": {
-     "rate": 0.022,
+     "rate": 0.021,
+     "standard_error": 0.0032
+    }
+   }
+  },
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.12,
+    "right_plan": false
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.2465,
+     "standard_error": 0.0096
+    },
+    "wrong_fail": {
+     "rate": 0.1495,
+     "standard_error": 0.008
+    }
+   }
+  },
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.12,
+    "right_plan": true
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0275,
+     "standard_error": 0.0037
+    },
+    "wrong_fail": {
+     "rate": 0.0225,
      "standard_error": 0.0033
     }
    }
@@ -48,51 +82,17 @@
   {
    "check": "growing",
    "setup": {
-    "disagreement": 0.12,
-    "right_plan": false
-   },
-   "result": {
-    "wrong_pass": {
-     "rate": 0.1215,
-     "standard_error": 0.0073
-    },
-    "wrong_fail": {
-     "rate": 0.0755,
-     "standard_error": 0.0059
-    }
-   }
-  },
-  {
-   "check": "growing",
-   "setup": {
-    "disagreement": 0.12,
-    "right_plan": true
-   },
-   "result": {
-    "wrong_pass": {
-     "rate": 0.0305,
-     "standard_error": 0.0038
-    },
-    "wrong_fail": {
-     "rate": 0.0275,
-     "standard_error": 0.0037
-    }
-   }
-  },
-  {
-   "check": "growing",
-   "setup": {
     "disagreement": 0.2,
     "right_plan": false
    },
    "result": {
     "wrong_pass": {
-     "rate": 0.114,
-     "standard_error": 0.0071
+     "rate": 0.2445,
+     "standard_error": 0.0096
     },
     "wrong_fail": {
-     "rate": 0.0935,
-     "standard_error": 0.0065
+     "rate": 0.185,
+     "standard_error": 0.0087
     }
    }
   },
@@ -104,12 +104,12 @@
    },
    "result": {
     "wrong_pass": {
-     "rate": 0.0265,
-     "standard_error": 0.0036
+     "rate": 0.0245,
+     "standard_error": 0.0035
     },
     "wrong_fail": {
-     "rate": 0.034,
-     "standard_error": 0.0041
+     "rate": 0.0335,
+     "standard_error": 0.004
     }
    }
   },
@@ -118,16 +118,16 @@
    "setup": {},
    "result": {
     "wrong_pass_after_0_extensions": {
-     "rate": 0.033,
-     "standard_error": 0.0025
+     "rate": 0.0342,
+     "standard_error": 0.0026
     },
     "wrong_pass_after_1_extensions": {
-     "rate": 0.0464,
-     "standard_error": 0.003
+     "rate": 0.0564,
+     "standard_error": 0.0033
     },
     "wrong_pass_after_2_extensions": {
-     "rate": 0.0594,
-     "standard_error": 0.0033
+     "rate": 0.0768,
+     "standard_error": 0.0038
     }
    }
   },

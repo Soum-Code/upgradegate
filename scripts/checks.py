@@ -85,10 +85,14 @@ def related(rng: np.random.Generator, copy_chance: float, averaged: bool) -> dic
     return {"wrong_pass": share(hits, REPEATS)}
 
 
+def gate(loss: np.ndarray) -> str:
+    """The verdict of `upgradegate gate`, which shuffles the questions, so each length gives another order."""
+    loss = loss[np.random.default_rng(0).permutation(len(loss))]
+    return decide(loss > 0, loss < 0, MARGIN, ALPHA).verdict
+
+
 def growing(rng: np.random.Generator, disagreement: float, right_plan: bool) -> dict:
     """Wrong verdicts when checking every 50 answers and stopping at the first PASS or FAIL.
-
-    `upgradegate gate` shuffles the baseline's questions, so a baseline of another length gives another order each time.
     With the right planned number, one call on all answers stops where the repeated checks would.
     """
     sizes = (ITEMS,) if right_plan else range(50, ITEMS + 1, 50)
@@ -96,8 +100,7 @@ def growing(rng: np.random.Generator, disagreement: float, right_plan: bool) -> 
     for _ in range(GROWING_REPEATS):
         loss = losses(rng.random(ITEMS), disagreement=disagreement)
         for n in sizes:
-            grown = loss[np.random.default_rng(0).permutation(n)]
-            verdict = decide(grown > 0, grown < 0, MARGIN, ALPHA).verdict
+            verdict = gate(loss[:n])
             if verdict != "UNDECIDED":
                 break
         hits[verdict] += 1
@@ -111,7 +114,7 @@ def extending(rng: np.random.Generator) -> dict:
         loss = losses(rng.random(3 * EXTENSION))
         for stage in range(3):
             n = (stage + 1) * EXTENSION
-            verdict = decide(loss[:n] > 0, loss[:n] < 0, MARGIN, ALPHA).verdict
+            verdict = gate(loss[:n])
             if verdict != "UNDECIDED":
                 break
         for later in range(stage, 3):

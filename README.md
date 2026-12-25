@@ -168,10 +168,10 @@ answers, and the missing chat template failed SQuAD after 850 of 1,500.
 
 - Keep the baseline files, number of candidate runs, seed, margin and error rate the same at every check.
 - Do not shorten the baseline to match. With both files growing together and a check every 50 answers, wrong
-  passes at the limit rose from 3-4% to about 25% in a simulation (its code is not in this repository).
+  passes at the limit rose from about 3% to 25% in a simulation (`scripts/checks.py`).
 - The gate stops at the first missing answer, so a failed question must be answered or graded wrong before it can go on.
 - After a finished UNDECIDED, do not add questions and run again: each extension adds wrong passes. In a simulation that started with
-  500 questions and added 500 each time, they rose from 3.3% to 4.6% and then 5.9%. Retry with new questions, and split the 5% between the attempts.
+  500 questions and added 500 each time, they rose from 3.4% to 5.6% and then 7.7%. Retry with new questions, and split the 5% between the attempts.
 
 Choose the margin, error rate, seed and number of questions before you see the candidate's
 results. Trying several seeds and keeping the best verdict removes the guarantee.
