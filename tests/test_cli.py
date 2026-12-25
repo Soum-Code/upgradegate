@@ -47,15 +47,48 @@ def test_mismatched_items_are_an_error(run_file, capsys):
     base = run_file("base.jsonl", [1, 1])
     other = run_file("other.jsonl", [1, 1], ids=[5, 6])
     assert main(["gate", "--baseline", base, "--candidate", other, "--margin", "0.05"]) == 3
-    assert "same item ids" in capsys.readouterr().err
+    assert "differ from the baseline" in capsys.readouterr().err
+
+
+def test_unfinished_candidate_runs(run_file, capsys):
+    """Two candidate runs, answered in the printed order, stop at the same item as the finished files."""
+    base = run_file("base.jsonl", np.ones(400))
+    good = np.arange(400) % 50 != 0
+
+    def check(places):
+        files = []
+        for run in (1, 2):
+            ids = [int(p["id"][1:]) for p in places if p["run"] == run]
+            files.append(run_file(f"c{run}.jsonl", good[ids], ids=ids))
+        code = main(["gate", "--baseline", base, "--candidate", *files, "--margin", "0.05"])
+        return code, capsys.readouterr()
+
+    assert main(["order", "--baseline", base, "--runs", "2"]) == 0
+    places = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    everything = [{"id": f"q{i}", "run": run} for i in range(400) for run in (1, 2)]
+    code, finished = check(everything)
+    used = int(finished.out.split()[2])
+    assert code == 0 and used < 399 and "unfinished" not in finished.out
+    code, early = check(places[: used - 1])
+    assert code == 2 and "unfinished" in early.out
+    code, enough = check(places[:used])
+    assert code == 0 and enough.out.splitlines()[0] == finished.out.splitlines()[0]
+    code, gap = check(places[2:])
+    assert code == 3 and "test order" in gap.err
+
+
+def test_same_file_twice_is_an_error(run_file, capsys):
+    a = run_file("a.jsonl", [1, 1])
+    assert main(["gate", "--baseline", a, a, "--candidate", a, "--margin", "0.05"]) == 3
+    assert "twice" in capsys.readouterr().err
 
 
 def test_noise_and_plan(run_file, capsys):
     a, b = run_file("a.jsonl", [1, 0, 1, 1]), run_file("b.jsonl", [1, 1, 1, 1])
     assert main(["noise", a, b]) == 0
     assert "25.00%" in capsys.readouterr().out
-    assert main(["plan", "--margin", "0.03", "--disagreement", "0.1"]) == 0
-    assert capsys.readouterr().out.strip() == "687"
+    assert main(["plan", "--margin", "0.1", "--disagreement", "0.1"]) == 0
+    assert 60 < int(capsys.readouterr().out) < 200
 
 
 def test_bad_input_never_looks_like_a_verdict(tmp_path):

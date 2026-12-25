@@ -12,12 +12,15 @@ from upgradegate.gate import wealth
 ALPHA, MARGIN, ITEMS, REPEATS, LOOKS = 0.05, 0.05, 1300, 4000, 5
 
 
-def obrien_fleming(rng: np.random.Generator) -> np.ndarray:
-    """One-sided z boundary at each of LOOKS equally spaced looks, calibrated on Brownian motion."""
+def boundary(rng: np.random.Generator, shape: float) -> np.ndarray:
+    """One-sided z boundary at each of LOOKS equally spaced looks, calibrated on Brownian motion.
+
+    shape 0.5 is O'Brien-Fleming, which stops late; 0 is Pocock, which stops early.
+    """
     k = np.arange(1, LOOKS + 1)
     z = rng.standard_normal((400_000, LOOKS)).cumsum(axis=1) / np.sqrt(k)
-    c = np.quantile((z * np.sqrt(k / LOOKS)).max(axis=1), 1 - ALPHA)
-    return c * np.sqrt(LOOKS / k)
+    c = np.quantile((z * (k / LOOKS) ** shape).max(axis=1), 1 - ALPHA)
+    return c * (LOOKS / k) ** shape
 
 
 def z_scores(loss: np.ndarray, sizes: np.ndarray) -> np.ndarray:
@@ -40,7 +43,7 @@ def first(hit_pass: np.ndarray, hit_fail: np.ndarray, sizes: np.ndarray) -> dict
     }
 
 
-def scenario(seed: int, row: dict, bounds: np.ndarray) -> dict:
+def scenario(seed: int, row: dict, bounds: np.ndarray, pocock: np.ndarray) -> dict:
     """run_sd moves the true loss of a whole run, as a restart might. Items are dealt out evenly over the restarts."""
     rng = np.random.default_rng([1, seed])
     disagreement = row["disagreement"]
@@ -52,14 +55,15 @@ def scenario(seed: int, row: dict, bounds: np.ndarray) -> dict:
     every = np.arange(1, ITEMS + 1)
     peeks = np.arange(50, ITEMS + 1, 10)
     looks = np.ceil(np.arange(1, LOOKS + 1) * ITEMS / LOOKS).astype(int)
-    passing = np.stack([wealth(MARGIN - x, 1 - MARGIN, ALPHA) for x in loss]) >= 1 / ALPHA
-    failing = np.stack([wealth(x - MARGIN, 1 + MARGIN, ALPHA) for x in loss]) >= 1 / ALPHA
+    passing = np.stack([wealth(MARGIN - x, 1 - MARGIN, ALPHA, ITEMS) for x in loss]) >= 1 / ALPHA
+    failing = np.stack([wealth(x - MARGIN, 1 + MARGIN, ALPHA, ITEMS) for x in loss]) >= 1 / ALPHA
     crit = stats.norm.ppf(1 - ALPHA)
     zp, zl, zf = z_scores(loss, peeks), z_scores(loss, looks), z_scores(loss, np.array([ITEMS]))
     raw = MARGIN - loss.mean(axis=1, keepdims=True)
     return {
         "upgradegate": first(passing, failing, every),
         "group_sequential": first(zl >= bounds, zl <= -bounds, looks),
+        "pocock": first(zl >= pocock, zl <= -pocock, looks),
         "fixed_size": first(zf >= crit, zf <= -crit, np.array([ITEMS])),
         "repeated_peeking": first(zp >= crit, zp <= -crit, peeks),
         "raw_threshold": first(raw > 0, raw <= 0, np.array([ITEMS])),
@@ -67,7 +71,7 @@ def scenario(seed: int, row: dict, bounds: np.ndarray) -> dict:
 
 
 def main() -> None:
-    bounds = obrien_fleming(np.random.default_rng(0))
+    bounds, pocock = (boundary(np.random.default_rng(0), shape) for shape in (0.5, 0))
     rows = []
     for disagreement in (0.06, 0.12, 0.2):
         for drop in (0.0, 0.05, 0.07, 0.08, 0.1):
@@ -77,7 +81,7 @@ def main() -> None:
         for restarts in (1, 5, 10):
             rows.append({"disagreement": 0.12, "true_drop": 0.05, "run_sd": run_sd, "restarts": restarts})
     with ProcessPoolExecutor(6) as pool:
-        results = list(pool.map(scenario, range(len(rows)), rows, [bounds] * len(rows)))
+        results = list(pool.map(scenario, range(len(rows)), rows, [bounds] * len(rows), [pocock] * len(rows)))
     for row, gates in zip(rows, results, strict=True):
         print({k: v for k, v in row.items()})
         for name, g in gates.items():

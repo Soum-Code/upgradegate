@@ -26,37 +26,44 @@ class Decision:
     fail_evidence: float
 
 
-def wealth(payoff: np.ndarray, largest_loss: float, alpha: float) -> np.ndarray:
+def wealth(payoff: np.ndarray, largest_loss: float, alpha: float, planned: int) -> np.ndarray:
     """Wealth after each item. largest_loss is the worst possible payoff, as > 0.
 
     Half the money is spread over the fixed grid, which settles clear cases early. The other half makes one bet sized to
-    reach 1/alpha by the last item, which is what a loss just past the margin needs. That bet uses the variance of
+    reach 1/alpha by the last planned item, which is what a loss just past the margin needs. That bet uses the variance of
     earlier items only, so it stays fair, but the number of items must be chosen before looking at results.
     """
-    n = len(payoff)
-    seen = np.arange(1, n + 1) + 1  # one made-up item with variance 1/4 steadies the start
+    seen = np.arange(1, len(payoff) + 1) + 1  # one made-up item with variance 1/4 steadies the start
     variance = (np.cumsum(payoff**2) + 0.25) / seen - (np.cumsum(payoff) / seen) ** 2
     variance = np.concatenate([[0.25], variance[:-1]])
-    sized = np.minimum(np.sqrt(2 * np.log(1 / alpha) / (n * variance)), BETS[-1] / largest_loss)
+    sized = np.minimum(np.sqrt(2 * np.log(1 / alpha) / (planned * variance)), BETS[-1] / largest_loss)
     logs = np.cumsum(np.log1p(np.vstack([np.outer(BETS / largest_loss, payoff), sized * payoff])), axis=1)
     shares = np.append(np.full(len(BETS), 0.5 / len(BETS)), 0.5)
     peak = logs.max(axis=0)
     return np.exp(np.minimum(peak, 700)) * (shares @ np.exp(logs - peak))
 
 
-def decide(baseline: np.ndarray, candidate: np.ndarray, margin: float, alpha: float = 0.05) -> Decision:
-    """Walk through paired scores in order and stop at the first decisive item."""
+def decide(
+    baseline: np.ndarray, candidate: np.ndarray, margin: float, alpha: float = 0.05, planned: int | None = None
+) -> Decision:
+    """Walk through paired scores in order and stop at the first decisive item.
+
+    To check while answers still arrive, pass the first items of one fixed order and the same planned total every time.
+    """
     baseline, candidate = np.asarray(baseline, float), np.asarray(candidate, float)
     if baseline.shape != candidate.shape or baseline.ndim != 1 or not len(baseline):
         raise ValueError("baseline and candidate must be non-empty 1-D arrays of equal length")
     if not (0 < margin < 1 and 0 < alpha < 1):
         raise ValueError("margin and alpha must be between 0 and 1")
+    planned = len(baseline) if planned is None else planned
+    if planned < len(baseline):
+        raise ValueError("more items than planned")
     scores = np.concatenate([baseline, candidate])
     if not (np.isfinite(scores).all() and scores.min() >= 0 and scores.max() <= 1):
         raise ValueError("scores must be between 0 and 1")
     loss = baseline - candidate
-    passing = wealth(margin - loss, 1 - margin, alpha)
-    failing = wealth(loss - margin, 1 + margin, alpha)
+    passing = wealth(margin - loss, 1 - margin, alpha, planned)
+    failing = wealth(loss - margin, 1 + margin, alpha, planned)
     decisive = np.flatnonzero((passing >= 1 / alpha) | (failing >= 1 / alpha))
     stop = int(decisive[0]) if len(decisive) else len(loss) - 1
     verdict = "UNDECIDED"
@@ -89,6 +96,28 @@ def rerun_noise(runs: np.ndarray) -> Noise:
 
 
 def items_needed(margin: float, disagreement: float, alpha: float = 0.05, power: float = 0.8) -> int:
-    """Items a fixed-size paired test needs to pass a harmless change that alters `disagreement` of the grades."""
+    """Roughly how many items let the gate pass a harmless change that alters `disagreement` of the grades.
+
+    Simulated, so expect an error of about 5%.
+    """
+    if not (0 < margin < 1 and 0 < disagreement <= 1 and 0 < alpha < 1 and 0 < power < 1):
+        raise ValueError("margin, disagreement, alpha and power must be between 0 and 1")
+
+    def enough(n: int) -> bool:
+        rng = np.random.default_rng(0)
+        passed = 0
+        for _ in range(500):
+            u = rng.random(n)
+            better, worse = u < disagreement / 2, u > 1 - disagreement / 2
+            passed += decide(worse, better, margin, alpha).verdict == "PASS"
+        return passed >= 500 * power
+
+    # a fixed-size test needs fewer items than the gate, so start there
     z = stats.norm.ppf(1 - alpha) + stats.norm.ppf(power)
-    return int(np.ceil(z**2 * disagreement / margin**2))
+    low = high = max(1, int(z**2 * disagreement / margin**2))
+    while not enough(high):
+        low, high = high, 2 * high
+    while high - low > max(1, high // 50):
+        middle = (low + high) // 2
+        low, high = (low, middle) if enough(middle) else (middle, high)
+    return high

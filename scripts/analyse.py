@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import stats
-from simulate import LOOKS, obrien_fleming, z_scores
+from simulate import LOOKS, boundary, z_scores
 
 from upgradegate.cli import deal, read_runs
 from upgradegate.gate import decide, rerun_noise
@@ -103,7 +103,7 @@ def main() -> None:
     for path in sorted(folder.glob("*__*__*.jsonl")):
         setup, task, _ = path.stem.split("__")
         files[task, setup].append(path)
-    bounds = obrien_fleming(np.random.default_rng(0))
+    bounds = boundary(np.random.default_rng(0), 0.5)
     jobs, baselines = [], []
     for (task, setup), paths in sorted(files.items()):
         ids, scores = read_runs(paths)

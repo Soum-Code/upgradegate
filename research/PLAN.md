@@ -52,4 +52,9 @@ Second round (tool calls on both models, Qwen2.5-7B, isolated repetition penalty
 compacted into `data/` (1.5B) and `data/7b/`. Found weakness: UpgradeGate returned UNDECIDED on a proven 7.1-point loss that the
 fixed-size and group-sequential tests failed in every order. The changed gate fails it in 53% of orders, up from 31%.
 
+Independent review (25 December 2026, one fresh agent plus one trying to refute it). Fixed: the command line could not stop early,
+and rerunning it on growing files raised wrong passes at the margin to about 35%; `plan` sized a different test; the same file
+could be listed twice; the README overstated the speed advantage. Known and not fixed: weaker than a fixed-size test when every
+answer is already graded; answer texts are not in the repository; the collector does not stop early.
+
 Not done: a multi-step agent workload, other model families, other GPUs, Docker (not needed for a small Python package).

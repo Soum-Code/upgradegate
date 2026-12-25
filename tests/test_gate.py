@@ -21,7 +21,7 @@ def test_wealth_matches_direct_products():
         grid = grid * (1 + BETS / largest * x)
         sized *= 1 + min(np.sqrt(2 * np.log(20) / (4 * variance)), 0.95 / largest) * x
         expected.append((grid.mean() + sized) / 2)
-    np.testing.assert_allclose(wealth(payoff, largest, 0.05), expected)
+    np.testing.assert_allclose(wealth(payoff, largest, 0.05, 4), expected)
 
 
 def test_loss_just_past_the_margin_is_usually_found():
@@ -50,7 +50,7 @@ def test_too_few_items_is_undecided():
 
 def test_long_streams_do_not_overflow():
     result = decide(np.ones(200_000), np.zeros(200_000), margin=0.05)
-    assert result.verdict == "FAIL" and np.isfinite(wealth(np.full(200_000, 0.95), 0.95, 0.05)).all()
+    assert result.verdict == "FAIL" and np.isfinite(wealth(np.full(200_000, 0.95), 0.95, 0.05, 200_000)).all()
 
 
 @pytest.mark.parametrize(
@@ -81,6 +81,20 @@ def test_flip_rate_by_hand():
     assert rerun_noise(np.array([[1, 1], [0, 1], [0, 1]])).flip_rate == pytest.approx(1 / 3)
 
 
-def test_items_needed_by_hand():
-    # (1.6449 + 0.8416)^2 * 0.1 / 0.03^2
-    assert items_needed(0.03, 0.1) == 687
+def test_planned_items_give_the_requested_power():
+    n = items_needed(0.05, 0.12)
+    rng = np.random.default_rng(5)
+    passed = sum(decide(*paired(rng, n, 0.0, 0.12), margin=0.05).verdict == "PASS" for _ in range(1000)) / 1000
+    assert 0.74 <= passed <= 0.86
+
+
+def test_checking_while_answers_arrive_matches_the_full_run():
+    rng = np.random.default_rng(6)
+    for drop in (0.0, 0.05, 0.12):
+        baseline, candidate = paired(rng, 600, drop, 0.12)
+        full = decide(baseline, candidate, 0.05)
+        for n in range(20, 601, 20):
+            part = decide(baseline[:n], candidate[:n], 0.05, planned=600)
+            if part.verdict != "UNDECIDED":
+                break
+        assert part == full

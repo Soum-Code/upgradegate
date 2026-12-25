@@ -68,18 +68,21 @@ Sometimes. This table is a simulation with 4,000 repeats and up to 1,300 questio
 | Method | Wrongly passes a change that is exactly at the limit | Passes a harmless change | Median questions, harmless change | Catches an 8-point loss |
 |---|---:|---:|---:|---:|
 | UpgradeGate | 3.2% | 99.6% | 326 | 84.4% |
-| Group-sequential test, 5 looks | 5.6% | 100.0% | 520 | 94.6% |
+| Group-sequential test, 5 looks, late-stopping (O'Brien-Fleming) | 5.6% | 100.0% | 520 | 94.6% |
+| Group-sequential test, 5 looks, early-stopping (Pocock) | 5.1% | 100.0% | 260 | 91.2% |
 | Fixed-size paired test | 5.3% | 100.0% | 1,300 | 95.2% |
 | Ordinary test, checked repeatedly | 30.1% | 99.1% | 80 | 93.4% |
 | Compare the two averages | 47.3% | 100.0% | 1,300 | 100.0% |
 
-- **UpgradeGate wins** when you want to stop early: on the real PASS and FAIL results it usually needed fewer questions than the
-  group-sequential test. You can also check it after every question without raising the error rate, as long as
-  you fix the number of questions first.
+- **UpgradeGate's advantage is strict error control at any moment.** You can check after every answer and stop, as long as you fix
+  the number of questions first. The group-sequential tests may only look at five planned points, and some of their wrong-pass
+  rates ran over 5% (up to 8.2%, when 6% of grades differ).
+- **It is not generally faster.** It needed fewer questions than the late-stopping test, but about as many as the early-stopping
+  one, which also caught more real losses.
 - **Simpler tests win** when you will grade every question anyway. With 20% of grades differing, UpgradeGate passed 95% of
-  harmless changes and the group-sequential test passed 99%.
+  harmless changes and the late-stopping group-sequential test passed 99%.
 - **UpgradeGate is weaker at proving a loss just past the limit.** The penalty cost the 1.5B model 7.1 points on tool calls (95%
-  interval 5.4 to 8.8). The fixed-size and group-sequential tests returned FAIL in all 1,000 question orders. UpgradeGate
+  interval 5.4 to 8.8). The fixed-size and late-stopping group-sequential tests returned FAIL in all 1,000 question orders. UpgradeGate
   returned FAIL in 53% and UNDECIDED in 47%, including the order fixed in advance. It still blocks the release, but it does not
   tell you the loss is proven. This is after [a fix](docs/protocol.md#change-to-the-gate-after-both-rounds) that raised it from 31%.
 - **Its verdict depends more on question order.** Across the real comparisons it gave its reported verdict in 47-100% of orders;
@@ -98,11 +101,12 @@ upgradegate gate --baseline data/vllm-fp16__gsm8k__*.jsonl --candidate data/vllm
 ```
 PASS after 149 of 1319 items
 observed accuracy loss -1.3%, allowed 5.0%
+loss over all 1319 usable items +0.7% (not part of the verdict)
 evidence needed 20: pass 20.3, fail 0.0616
 ```
 
 Each file is one run, with one line per question: `{"id": "q1", "correct": true}`. Scores between 0 and 1 also work for `gate`.
-The baseline and the candidate must cover the same questions.
+The candidate may only contain questions that the baseline has.
 
 | Exit code | Meaning |
 |---:|---|
@@ -112,10 +116,27 @@ The baseline and the candidate must cover the same questions.
 | 3 | bad input or options |
 
 - `upgradegate noise run1.jsonl run2.jsonl` measures how much an unchanged setup disagrees with itself.
-- `upgradegate plan --margin 0.05 --disagreement 0.12` estimates how many questions a fixed-size test needs.
+- `upgradegate plan --margin 0.05 --disagreement 0.12` estimates how many questions UpgradeGate needs to pass a harmless change
+  80% of the time. It simulates the gate, which takes several seconds.
 
-Choose the margin, error rate, seed and number of questions before you see the candidate's results. Trying several seeds and keeping the best verdict
-removes the guarantee.
+### Stop a candidate run early
+
+Finish the baseline first, then answer the candidate's questions in test order:
+
+```
+upgradegate order --baseline data/vllm-fp16__gsm8k__*.jsonl --runs 1
+```
+
+Each line names a question and the candidate run that should answer it. Run `gate` on the unfinished candidate files as often as
+you like and stop at PASS or FAIL. Replaying recorded answers in steps of 50, the 8-bit model passed GSM8K after 150 of 1,319
+answers, and the missing chat template failed SQuAD after 750 of 1,500.
+
+- Keep the baseline files, number of candidate runs, seed, margin and error rate the same at every check.
+- Do not shorten the baseline to match. With both files growing together, wrong passes at the limit rose from 3-4% to about 35%.
+- The gate stops at the first missing answer, so a failed question must be answered or graded wrong before it can go on.
+
+Choose the margin, error rate, seed and number of questions before you see the candidate's
+results. Trying several seeds and keeping the best verdict removes the guarantee.
 
 ## How it works
 
@@ -144,6 +165,9 @@ settles clear cases early; the other half is sized for the planned number of que
 - The 8-bit and 4-bit results are for two specific published checkpoints, not for those formats in general.
 - The vLLM and Transformers runs used different PyTorch versions (2.14 and 2.11).
 - It needs answers that can be graded automatically.
+- `scripts/collect.py` does not stop early: it answers every question. Early stopping was tested by replaying its recorded answers.
+- `data/` holds grades, not the answer texts. So the counts of changed texts and dropped arguments above cannot be rechecked from
+  this repository.
 
 ## Reproduce
 

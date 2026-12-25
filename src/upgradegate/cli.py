@@ -1,4 +1,4 @@
-"""Command line: `upgradegate gate`, `upgradegate noise` and `upgradegate plan`."""
+"""Command line: `upgradegate gate`, `order`, `noise` and `plan`."""
 
 import argparse
 import json
@@ -14,22 +14,29 @@ EXIT = {"PASS": 0, "FAIL": 1, "UNDECIDED": 2}
 BAD_INPUT = 3
 
 
-def read_runs(paths: list[Path]) -> tuple[list[str], np.ndarray]:
-    """Read JSONL files of {"id", "correct"} rows into sorted ids and a (runs, items) score matrix."""
+def read_runs(paths: list[Path], planned: list[str] | None = None) -> tuple[list[str], np.ndarray]:
+    """Read JSONL files of {"id", "correct"} rows into sorted ids and a (runs, items) score matrix.
+
+    With planned ids, files may be unfinished and missing answers become NaN.
+    """
     # PowerShell passes wildcards through unexpanded
     paths = [Path(match) for path in paths for match in sorted(glob(str(path))) or [path]]
+    if len({path.resolve() for path in paths}) != len(paths):
+        raise ValueError("the same run file is listed twice")
     runs = []
     for path in paths:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         scores = {str(r["id"]): float(r["correct"]) for r in rows}
         if len(scores) != len(rows) or not rows:
             raise ValueError(f"{path}: empty file or repeated item ids")
+        if not all(0 <= score <= 1 for score in scores.values()):
+            raise ValueError(f"{path}: scores must be between 0 and 1")
         runs.append(scores)
-    ids = sorted(runs[0])
+    ids = planned or sorted(runs[0])
     for path, scores in zip(paths, runs, strict=True):
-        if sorted(scores) != ids:
-            raise ValueError(f"{path}: item ids differ from {paths[0]}")
-    return ids, np.array([[scores[i] for i in ids] for scores in runs])
+        if set(scores) - set(ids) or (planned is None and len(scores) != len(ids)):
+            raise ValueError(f"{path}: item ids differ from {'the baseline' if planned else paths[0]}")
+    return ids, np.array([[scores.get(i, np.nan) for i in ids] for scores in runs])
 
 
 def deal(runs: np.ndarray, order: np.ndarray) -> np.ndarray:
@@ -37,19 +44,43 @@ def deal(runs: np.ndarray, order: np.ndarray) -> np.ndarray:
     return runs[np.arange(len(order)) % len(runs), order]
 
 
+def item_order(count: int, seed: int) -> np.ndarray:
+    return np.random.default_rng(seed).permutation(count)
+
+
 def gate(args: argparse.Namespace) -> int:
     ids, baseline = read_runs(args.baseline)
-    candidate_ids, candidate = read_runs(args.candidate)
-    if ids != candidate_ids:
-        raise ValueError("baseline and candidate must contain the same item ids")
-    order = np.random.default_rng(args.seed).permutation(len(ids))
-    result = decide(deal(baseline, order), deal(candidate, order), args.margin, args.alpha)
-    print(f"{result.verdict} after {result.items_used} of {len(ids)} items")
+    candidate = read_runs(args.candidate, ids)[1]
+    planned = len(ids)
+    order = item_order(planned, args.seed)
+    old, new = deal(baseline, order), deal(candidate, order)
+    missing = np.flatnonzero(np.isnan(new))
+    ready = int(missing[0]) if len(missing) else planned  # skipping a gap could hide failed or slow answers
+    if not ready:
+        raise ValueError(
+            "the first question in test order has no answer; answer them as `upgradegate order` lists them"
+        )
+    old, new = old[:ready], new[:ready]
+    result = decide(old, new, args.margin, args.alpha, planned)
+    print(f"{result.verdict} after {result.items_used} of {planned} items")
     print(f"observed accuracy loss {result.observed_loss:+.1%}, allowed {args.margin:.1%}")
+    if ready > result.items_used:
+        print(f"loss over all {ready} usable items {(old - new).mean():+.1%} (not part of the verdict)")
     print(f"evidence needed {1 / args.alpha:.0f}: pass {result.pass_evidence:.3g}, fail {result.fail_evidence:.3g}")
+    if ready < planned:
+        print(f"unfinished: answers are complete up to item {ready} of {planned} in test order; later ones are ignored")
     if min(len(baseline), len(candidate)) == 1:
         print("warning: only one run of a setup, so noise shared by that whole run is not controlled")
     return EXIT[result.verdict]
+
+
+def order(args: argparse.Namespace) -> int:
+    ids = read_runs(args.baseline)[0]
+    if args.runs < 1:
+        raise ValueError("--runs must be at least 1")
+    for place, item in enumerate(item_order(len(ids), args.seed)):
+        print(json.dumps({"id": ids[item], "run": place % args.runs + 1}))
+    return 0
 
 
 def noise(args: argparse.Namespace) -> int:
@@ -72,15 +103,22 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(required=True)
     p = commands.add_parser("gate", help="exit 0 for PASS, 1 for FAIL, 2 for UNDECIDED, 3 for bad input")
     p.add_argument("--baseline", type=Path, nargs="+", required=True, help="JSONL, one file per run")
-    p.add_argument("--candidate", type=Path, nargs="+", required=True, help="JSONL, one file per run")
+    p.add_argument(
+        "--candidate", type=Path, nargs="+", required=True, help="JSONL, one file per run; may be unfinished"
+    )
     p.add_argument("--margin", type=float, required=True, help="largest acceptable accuracy loss, e.g. 0.05")
     p.add_argument("--alpha", type=float, default=0.05, help="chance of each kind of wrong decision")
     p.add_argument("--seed", type=int, default=0, help="item order; fix it before looking at results")
     p.set_defaults(run=gate)
+    p = commands.add_parser("order", help="list the questions in test order, to stop a candidate run early")
+    p.add_argument("--baseline", type=Path, nargs="+", required=True, help="the files you will give to gate")
+    p.add_argument("--runs", type=int, default=1, help="number of candidate runs")
+    p.add_argument("--seed", type=int, default=0, help="the seed you will give to gate")
+    p.set_defaults(run=order)
     p = commands.add_parser("noise", help="compare reruns of one unchanged setup")
     p.add_argument("runs", type=Path, nargs="+")
     p.set_defaults(run=noise)
-    p = commands.add_parser("plan", help="items a fixed-size test would need")
+    p = commands.add_parser("plan", help="roughly how many items the gate needs to pass a harmless change")
     p.add_argument("--margin", type=float, required=True)
     p.add_argument("--disagreement", type=float, required=True, help="share of items graded differently")
     p.add_argument("--alpha", type=float, default=0.05)
