@@ -1,0 +1,661 @@
+{
+ "settings": {
+  "alpha": 0.05,
+  "margin": 0.05,
+  "items": 1300,
+  "disagreement": 0.12,
+  "repeats": 5000,
+  "growing_repeats": 2000,
+  "versions": 5,
+  "extension": 500,
+  "seed": 2
+ },
+ "rows": [
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.06,
+    "right_plan": false
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0975,
+     "standard_error": 0.0066
+    },
+    "wrong_fail": {
+     "rate": 0.0495,
+     "standard_error": 0.0049
+    }
+   }
+  },
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.06,
+    "right_plan": true
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0335,
+     "standard_error": 0.004
+    },
+    "wrong_fail": {
+     "rate": 0.022,
+     "standard_error": 0.0033
+    }
+   }
+  },
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.12,
+    "right_plan": false
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.1215,
+     "standard_error": 0.0073
+    },
+    "wrong_fail": {
+     "rate": 0.0755,
+     "standard_error": 0.0059
+    }
+   }
+  },
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.12,
+    "right_plan": true
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0305,
+     "standard_error": 0.0038
+    },
+    "wrong_fail": {
+     "rate": 0.0275,
+     "standard_error": 0.0037
+    }
+   }
+  },
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.2,
+    "right_plan": false
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.114,
+     "standard_error": 0.0071
+    },
+    "wrong_fail": {
+     "rate": 0.0935,
+     "standard_error": 0.0065
+    }
+   }
+  },
+  {
+   "check": "growing",
+   "setup": {
+    "disagreement": 0.2,
+    "right_plan": true
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0265,
+     "standard_error": 0.0036
+    },
+    "wrong_fail": {
+     "rate": 0.034,
+     "standard_error": 0.0041
+    }
+   }
+  },
+  {
+   "check": "extending",
+   "setup": {},
+   "result": {
+    "wrong_pass_after_0_extensions": {
+     "rate": 0.033,
+     "standard_error": 0.0025
+    },
+    "wrong_pass_after_1_extensions": {
+     "rate": 0.0464,
+     "standard_error": 0.003
+    },
+    "wrong_pass_after_2_extensions": {
+     "rate": 0.0594,
+     "standard_error": 0.0033
+    }
+   }
+  },
+  {
+   "check": "related",
+   "setup": {
+    "copy_chance": 0.0,
+    "averaged": false
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.029,
+     "standard_error": 0.0024
+    }
+   }
+  },
+  {
+   "check": "related",
+   "setup": {
+    "copy_chance": 0.0,
+    "averaged": true
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0064,
+     "standard_error": 0.0011
+    }
+   }
+  },
+  {
+   "check": "related",
+   "setup": {
+    "copy_chance": 0.7,
+    "averaged": false
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.134,
+     "standard_error": 0.0048
+    }
+   }
+  },
+  {
+   "check": "related",
+   "setup": {
+    "copy_chance": 0.7,
+    "averaged": true
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0236,
+     "standard_error": 0.0021
+    }
+   }
+  },
+  {
+   "check": "related",
+   "setup": {
+    "copy_chance": 0.8367,
+    "averaged": false
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.1708,
+     "standard_error": 0.0053
+    }
+   }
+  },
+  {
+   "check": "related",
+   "setup": {
+    "copy_chance": 0.8367,
+    "averaged": true
+   },
+   "result": {
+    "wrong_pass": {
+     "rate": 0.0244,
+     "standard_error": 0.0022
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.06,
+    "drop": 0.0
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0062,
+     "standard_error": 0.0011
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0064,
+     "standard_error": 0.0011
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 2
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.06,
+    "drop": 0.05
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0114,
+     "standard_error": 0.0015
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0022,
+     "standard_error": 0.0007
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 5
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.12,
+    "drop": 0.0
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.017,
+     "standard_error": 0.0018
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0166,
+     "standard_error": 0.0018
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.12,
+    "drop": 0.05
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.023,
+     "standard_error": 0.0021
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0098,
+     "standard_error": 0.0014
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 5
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.12,
+    "drop": 0.1
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0278,
+     "standard_error": 0.0023
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0064,
+     "standard_error": 0.0011
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.2,
+    "drop": 0.0
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.018,
+     "standard_error": 0.0019
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0184,
+     "standard_error": 0.0019
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 5
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.2,
+    "drop": 0.05
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0286,
+     "standard_error": 0.0024
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0166,
+     "standard_error": 0.0018
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 5
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 100,
+    "disagreement": 0.2,
+    "drop": 0.1
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0302,
+     "standard_error": 0.0024
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0148,
+     "standard_error": 0.0017
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 5
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.06,
+    "drop": 0.0
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0226,
+     "standard_error": 0.0021
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0214,
+     "standard_error": 0.002
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 3
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.06,
+    "drop": 0.05
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0318,
+     "standard_error": 0.0025
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0142,
+     "standard_error": 0.0017
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.12,
+    "drop": 0.0
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0266,
+     "standard_error": 0.0023
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0276,
+     "standard_error": 0.0023
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.12,
+    "drop": 0.05
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.035,
+     "standard_error": 0.0026
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0234,
+     "standard_error": 0.0021
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.12,
+    "drop": 0.1
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.036,
+     "standard_error": 0.0026
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.018,
+     "standard_error": 0.0019
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.2,
+    "drop": 0.0
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0284,
+     "standard_error": 0.0023
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0276,
+     "standard_error": 0.0023
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 5
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.2,
+    "drop": 0.05
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0302,
+     "standard_error": 0.0024
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.026,
+     "standard_error": 0.0023
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  },
+  {
+   "check": "coverage",
+   "setup": {
+    "items": 600,
+    "disagreement": 0.2,
+    "drop": 0.1
+   },
+   "result": {
+    "upper_limit_wrong_at_most": {
+     "rate": 0.0364,
+     "standard_error": 0.0026
+    },
+    "lower_limit_wrong_at_most": {
+     "rate": 0.0278,
+     "standard_error": 0.0023
+    },
+    "full_scans": {
+     "true_loss_ruled_out": {
+      "scans": 5,
+      "range_wrong": 4
+     },
+     "true_loss_not_ruled_out": {
+      "scans": 5,
+      "range_wrong": 0
+     }
+    }
+   }
+  }
+ ]
+}
