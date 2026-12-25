@@ -57,7 +57,9 @@ the same analysis and the same reporting rules.
 | vllm-awq4 | tool calls: loss | smaller loss than on 1.5B |
 | vllm-penalty | loss on GSM8K and tool calls | smaller loss than on 1.5B |
 
-# Change to the gate after both rounds
+# Changes to the gate after both rounds
+
+## First change: a bet sized for the planned number of questions
 
 Made on 25 December 2026, **after** seeing all results, because the gate too rarely called a 7.1-point loss a FAIL.
 
@@ -76,5 +78,32 @@ everything on the sized bet detected more but needed 51% more questions in one h
 | Simulation, 12% of grades differ: finds an 8-point loss | 78% | 84% |
 | Real 1.5B tool calls with the penalty: FAIL over 1,000 orders | 31% | 53% |
 
-None of the 26 reported verdicts changed. The reported question counts are the changed gate's; the first gate's are in the git
-history (commit 01866d0).
+None of the 26 reported verdicts changed. The first gate's question counts are in the git history (commit 01866d0).
+
+## Second change: a paired test at the end
+
+Also made **after** seeing all results, because a fixed-size test still caught more losses when every question was graded.
+
+The 5% error budget is now split. Half pays for early stopping, so a bet must grow 40-fold instead of 20-fold. The other half
+pays for one paired test, used only when every planned question is answered and no bet has won. The two halves add up to at most
+5% for each kind of wrong verdict.
+
+I compared four splits and two forms of the test on simulated data only. The rule, set before that comparison: wrong verdicts at
+most 5% in every case, including 100 questions; at most 25% more questions on a harmless change; then the best detection of
+losses near the margin. An even split was the only one that met all of it.
+
+- The usual paired z-test wrongly passed up to 11.7% of the time with 100 questions, so the variance assumes the loss is at the
+  margin.
+- An exact calculation then found the last test alone wrongly passing up to 9.2% at 20 questions. I added a correction of one
+  grade. Its exact error is now at most 2.6%. This correction was not part of the comparison above.
+
+| | After the first change | After the second |
+|---|---:|---:|
+| Simulation: wrong PASS or FAIL exactly at the margin | 2.9-4.1% | 2.1-3.7% |
+| Simulation, 12% of grades differ: finds a 7-point loss | 46% | 54% |
+| Simulation, 12% of grades differ: finds an 8-point loss | 84% | 90% |
+| Simulation, 12% of grades differ: median questions, harmless change | 326 | 398 |
+| Wrong PASS with a shared 2-point run shift, five restarts | 6.8% | 8.0% |
+| Real 1.5B tool calls with the penalty: FAIL over 1,000 orders | 53% | 100% |
+
+One of the 26 reported verdicts changed: the repetition penalty on 1.5B tool calls went from UNDECIDED to FAIL.

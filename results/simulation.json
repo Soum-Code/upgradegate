@@ -16,8 +16,8 @@
     "upgradegate": {
      "pass": 1.0,
      "fail": 0.0,
-     "median_items": 195,
-     "p90_items": 414
+     "median_items": 236,
+     "p90_items": 473
     },
     "group_sequential": {
      "pass": 1.0,
@@ -58,8 +58,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.041,
-     "fail": 0.029,
+     "pass": 0.0372,
+     "fail": 0.0208,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -102,10 +102,10 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.996,
+     "pass": 0.9995,
      "fail": 0.0,
-     "median_items": 326,
-     "p90_items": 698
+     "median_items": 398,
+     "p90_items": 804
     },
     "group_sequential": {
      "pass": 0.9998,
@@ -146,8 +146,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0318,
-     "fail": 0.03,
+     "pass": 0.0307,
+     "fail": 0.0253,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -190,8 +190,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0015,
-     "fail": 0.4597,
+     "pass": 0.0008,
+     "fail": 0.5403,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -234,9 +234,9 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0005,
-     "fail": 0.8442,
-     "median_items": 665,
+     "pass": 0.0,
+     "fail": 0.898,
+     "median_items": 822,
      "p90_items": 1300
     },
     "group_sequential": {
@@ -280,8 +280,8 @@
     "upgradegate": {
      "pass": 0.0,
      "fail": 1.0,
-     "median_items": 243,
-     "p90_items": 543
+     "median_items": 299,
+     "p90_items": 629
     },
     "group_sequential": {
      "pass": 0.0,
@@ -322,10 +322,10 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.9475,
-     "fail": 0.0003,
-     "median_items": 509,
-     "p90_items": 1110
+     "pass": 0.9798,
+     "fail": 0.0,
+     "median_items": 619,
+     "p90_items": 1264
     },
     "group_sequential": {
      "pass": 0.991,
@@ -366,8 +366,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.029,
-     "fail": 0.0312,
+     "pass": 0.0295,
+     "fail": 0.0293,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -410,8 +410,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.004,
-     "fail": 0.2855,
+     "pass": 0.0015,
+     "fail": 0.3583,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -454,9 +454,9 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.003,
-     "fail": 0.5697,
-     "median_items": 1137,
+     "pass": 0.001,
+     "fail": 0.6775,
+     "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
@@ -498,10 +498,10 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0013,
-     "fail": 0.9607,
-     "median_items": 464,
-     "p90_items": 1015
+     "pass": 0.0008,
+     "fail": 0.9852,
+     "median_items": 565,
+     "p90_items": 1145
     },
     "group_sequential": {
      "pass": 0.0,
@@ -542,8 +542,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0867,
-     "fail": 0.0732,
+     "pass": 0.0978,
+     "fail": 0.0828,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -586,8 +586,8 @@
    "restarts": 5,
    "gates": {
     "upgradegate": {
-     "pass": 0.0475,
-     "fail": 0.0387,
+     "pass": 0.0413,
+     "fail": 0.0365,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -630,8 +630,8 @@
    "restarts": 10,
    "gates": {
     "upgradegate": {
-     "pass": 0.0365,
-     "fail": 0.0362,
+     "pass": 0.0377,
+     "fail": 0.0315,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -674,8 +674,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.1623,
-     "fail": 0.1812,
+     "pass": 0.1908,
+     "fail": 0.1958,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -718,8 +718,8 @@
    "restarts": 5,
    "gates": {
     "upgradegate": {
-     "pass": 0.068,
-     "fail": 0.0717,
+     "pass": 0.0798,
+     "fail": 0.0783,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -762,8 +762,8 @@
    "restarts": 10,
    "gates": {
     "upgradegate": {
-     "pass": 0.045,
-     "fail": 0.0478,
+     "pass": 0.054,
+     "fail": 0.0508,
      "median_items": 1300,
      "p90_items": 1300
     },

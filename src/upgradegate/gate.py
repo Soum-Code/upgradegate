@@ -5,8 +5,10 @@ Items are paired: loss = baseline score - candidate score, in [-1, 1]. Two bets 
 * PASS evidence bets against "the true loss is at least the margin".
 * FAIL evidence bets against "the true loss is at most the margin".
 
-Under its null each bet is a nonnegative supermartingale starting at 1, so by Ville's inequality it reaches 1/alpha
-with probability at most alpha however often it is checked. Items must be in random order, and their number fixed in advance.
+Under its null each bet is a nonnegative supermartingale starting at 1, so by Ville's inequality it reaches 2/alpha
+with probability at most alpha/2 however often it is checked. If neither does by the last planned item, one paired test
+at level alpha/2 decides. Together each kind of wrong verdict stays within alpha: exactly for early stops, and by a
+large-sample approximation for the last test. Items must be in random order, and their number fixed in advance.
 """
 
 from dataclasses import dataclass
@@ -22,8 +24,9 @@ class Decision:
     verdict: str  # PASS, FAIL or UNDECIDED
     items_used: int
     observed_loss: float  # over the items used
-    pass_evidence: float  # wealth at the stopping point; 1/alpha is needed
+    pass_evidence: float  # wealth at the stopping point; 2/alpha is needed
     fail_evidence: float
+    final_z: float | None  # last paired test, positive towards PASS; None if it was not needed or not all items are in
 
 
 def wealth(payoff: np.ndarray, largest_loss: float, alpha: float, planned: int) -> np.ndarray:
@@ -62,14 +65,32 @@ def decide(
     if not (np.isfinite(scores).all() and scores.min() >= 0 and scores.max() <= 1):
         raise ValueError("scores must be between 0 and 1")
     loss = baseline - candidate
-    passing = wealth(margin - loss, 1 - margin, alpha, planned)
-    failing = wealth(loss - margin, 1 + margin, alpha, planned)
-    decisive = np.flatnonzero((passing >= 1 / alpha) | (failing >= 1 / alpha))
+    passing = wealth(margin - loss, 1 - margin, alpha / 2, planned)
+    failing = wealth(loss - margin, 1 + margin, alpha / 2, planned)
+    decisive = np.flatnonzero((passing >= 2 / alpha) | (failing >= 2 / alpha))
     stop = int(decisive[0]) if len(decisive) else len(loss) - 1
-    verdict = "UNDECIDED"
+    verdict, final_z = "UNDECIDED", None
     if len(decisive):
         verdict = "PASS" if passing[stop] >= failing[stop] else "FAIL"
-    return Decision(verdict, stop + 1, float(loss[: stop + 1].mean()), float(passing[stop]), float(failing[stop]))
+    elif len(loss) == planned:
+        final_z = final_test(loss, margin)
+        if abs(final_z) >= stats.norm.ppf(1 - alpha / 2):
+            verdict = "PASS" if final_z > 0 else "FAIL"
+    observed = float(loss[: stop + 1].mean())
+    return Decision(verdict, stop + 1, observed, float(passing[stop]), float(failing[stop]), final_z)
+
+
+def final_test(loss: np.ndarray, margin: float) -> float:
+    """Paired z statistic, positive when the loss is below the margin.
+
+    The variance assumes the loss sits at the margin. The usual one is near zero when few grades differ, which would
+    pass small samples far too easily. For the same reason one whole grade is held back from the gap (a continuity
+    correction).
+    """
+    variance = max((loss**2).mean(), margin) - margin**2
+    gap = margin - loss.mean()
+    gap = np.sign(gap) * max(abs(gap) - 1 / len(loss), 0)
+    return float(gap / np.sqrt(variance / len(loss)))
 
 
 @dataclass(frozen=True)

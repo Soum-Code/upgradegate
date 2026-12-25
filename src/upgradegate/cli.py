@@ -7,6 +7,7 @@ from glob import glob
 from pathlib import Path
 
 import numpy as np
+from scipy import stats
 
 from upgradegate.gate import decide, items_needed, rerun_noise
 
@@ -66,7 +67,10 @@ def gate(args: argparse.Namespace) -> int:
     print(f"observed accuracy loss {result.observed_loss:+.1%}, allowed {args.margin:.1%}")
     if ready > result.items_used:
         print(f"loss over all {ready} usable items {(old - new).mean():+.1%} (not part of the verdict)")
-    print(f"evidence needed {1 / args.alpha:.0f}: pass {result.pass_evidence:.3g}, fail {result.fail_evidence:.3g}")
+    print(f"evidence needed {2 / args.alpha:.0f}: pass {result.pass_evidence:.3g}, fail {result.fail_evidence:.3g}")
+    if result.final_z is not None:
+        needed = stats.norm.ppf(1 - args.alpha / 2)
+        print(f"final paired test: z {result.final_z:+.2f}, PASS needs {needed:+.2f}, FAIL needs {-needed:+.2f}")
     if ready < planned:
         print(f"unfinished: answers are complete up to item {ready} of {planned} in test order; later ones are ignored")
     if min(len(baseline), len(candidate)) == 1:

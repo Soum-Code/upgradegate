@@ -41,20 +41,20 @@ Done: prior-work check, pilot, gate, command line, simulation, protocol, full Ka
 
 Targets:
 
-- False passes at a true drop equal to the margin: 2.9-4.1% without run-level noise (met). With a 2-point shared run
-  shift: 16.2% with one run, 6.8% with five restarts, 4.5% with ten (missed below ten restarts).
-- Equivalent pairs: at least 94.8% PASS and 0.0% FAIL (met).
-- Median items against a fixed-size test with matched power: about 63% fewer at 12% disagreement, 41% fewer at 20% (met).
+- False passes at a true drop equal to the margin: 2.9-3.7% without run-level noise (met). With a 2-point shared run
+  shift: 19.1% with one run, 8.0% with five restarts, 5.4% with ten (missed).
+- Equivalent pairs: at least 98.0% PASS and 0.0% FAIL (met).
+- Median items against a fixed-size test with matched power: about 43% fewer at 20% disagreement, more than that at 12% (met).
 
-These are for the gate as changed after both rounds; see the last section of `docs/protocol.md`.
+These are for the gate as changed twice after both rounds; see the last sections of `docs/protocol.md`.
 
 Second round (tool calls on both models, Qwen2.5-7B, isolated repetition penalty): done, all expectations held. Raw outcomes are
 compacted into `data/` (1.5B) and `data/7b/`. Found weakness: UpgradeGate returned UNDECIDED on a proven 7.1-point loss that the
-fixed-size and group-sequential tests failed in every order. The changed gate fails it in 53% of orders, up from 31%.
+fixed-size and group-sequential tests failed in every order. The gate, changed twice since, now fails it in every order too.
 
 Independent review (25 December 2026, one fresh agent plus one trying to refute it). Fixed: the command line could not stop early,
 and rerunning it on growing files raised wrong passes at the margin to about 35%; `plan` sized a different test; the same file
-could be listed twice; the README overstated the speed advantage. Known and not fixed: weaker than a fixed-size test when every
-answer is already graded; answer texts are not in the repository; the collector does not stop early.
+could be listed twice; the README overstated the speed advantage. Later fixed for the most part: weaker than a fixed-size test when
+every answer is already graded. Known and not fixed: answer texts are not in the repository; the collector does not stop early.
 
 Not done: a multi-step agent workload, other model families, other GPUs, Docker (not needed for a small Python package).

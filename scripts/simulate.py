@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from upgradegate.gate import wealth
+from upgradegate.gate import decide
 
 ALPHA, MARGIN, ITEMS, REPEATS, LOOKS = 0.05, 0.05, 1300, 4000, 5
 
@@ -52,16 +52,20 @@ def scenario(seed: int, row: dict, bounds: np.ndarray, pocock: np.ndarray) -> di
     u = rng.random((REPEATS, ITEMS))
     worse = (disagreement + shift) / 2
     loss = np.where(u < worse, 1.0, np.where(u < disagreement, -1.0, 0.0))
-    every = np.arange(1, ITEMS + 1)
     peeks = np.arange(50, ITEMS + 1, 10)
     looks = np.ceil(np.arange(1, LOOKS + 1) * ITEMS / LOOKS).astype(int)
-    passing = np.stack([wealth(MARGIN - x, 1 - MARGIN, ALPHA, ITEMS) for x in loss]) >= 1 / ALPHA
-    failing = np.stack([wealth(x - MARGIN, 1 + MARGIN, ALPHA, ITEMS) for x in loss]) >= 1 / ALPHA
+    ours = [decide(x > 0, x < 0, MARGIN, ALPHA) for x in loss]
+    verdicts, used = np.array([d.verdict for d in ours]), np.array([d.items_used for d in ours])
     crit = stats.norm.ppf(1 - ALPHA)
     zp, zl, zf = z_scores(loss, peeks), z_scores(loss, looks), z_scores(loss, np.array([ITEMS]))
     raw = MARGIN - loss.mean(axis=1, keepdims=True)
     return {
-        "upgradegate": first(passing, failing, every),
+        "upgradegate": {
+            "pass": round(float((verdicts == "PASS").mean()), 4),
+            "fail": round(float((verdicts == "FAIL").mean()), 4),
+            "median_items": int(np.median(used)),
+            "p90_items": int(np.quantile(used, 0.9)),
+        },
         "group_sequential": first(zl >= bounds, zl <= -bounds, looks),
         "pocock": first(zl >= pocock, zl <= -pocock, looks),
         "fixed_size": first(zf >= crit, zf <= -crit, np.array([ITEMS])),

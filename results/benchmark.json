@@ -76,14 +76,15 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.04624715693707354,
-    "pass_evidence": 0.07951846935224383,
-    "fail_evidence": 0.03558084828821867
+    "pass_evidence": 0.05940731335415882,
+    "fail_evidence": 0.02843343669530906,
+    "final_z": 0.25199522291680465
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.012,
-     "FAIL": 0.01,
-     "UNDECIDED": 0.978,
+     "PASS": 0.007,
+     "FAIL": 0.003,
+     "UNDECIDED": 0.99,
      "median_items": 1319
     },
     "group_sequential": {
@@ -122,17 +123,18 @@
    "grades_changed": 0.01061410159211524,
    "gate": {
     "verdict": "PASS",
-    "items_used": 84,
+    "items_used": 97,
     "observed_loss": 0.0,
-    "pass_evidence": 20.754930809360374,
-    "fail_evidence": 0.13540136919369336
+    "pass_evidence": 41.76061031681058,
+    "fail_evidence": 0.1088306154790311,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 84
+     "median_items": 100
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -172,14 +174,15 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.050037907505686124,
-    "pass_evidence": 0.043346904778813054,
-    "fail_evidence": 0.04376247576502477
+    "pass_evidence": 0.032924664369847326,
+    "fail_evidence": 0.035563669023272675,
+    "final_z": -0.0
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.014,
-     "FAIL": 0.016,
-     "UNDECIDED": 0.97,
+     "PASS": 0.007,
+     "FAIL": 0.008,
+     "UNDECIDED": 0.985,
      "median_items": 1319
     },
     "group_sequential": {
@@ -218,17 +221,18 @@
    "grades_changed": 0.39423805913570886,
    "gate": {
     "verdict": "FAIL",
-    "items_used": 32,
-    "observed_loss": 0.3125,
-    "pass_evidence": 0.1418152066603711,
-    "fail_evidence": 25.715866797938073
+    "items_used": 33,
+    "observed_loss": 0.3333333333333333,
+    "pass_evidence": 0.10639685838879388,
+    "fail_evidence": 42.95483424162316,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 0.0,
      "FAIL": 1.0,
      "UNDECIDED": 0.0,
-     "median_items": 23
+     "median_items": 28
     },
     "group_sequential": {
      "PASS": 0.0,
@@ -266,17 +270,18 @@
    "grades_changed": 0.052312357846853674,
    "gate": {
     "verdict": "PASS",
-    "items_used": 149,
-    "observed_loss": -0.013422818791946308,
-    "pass_evidence": 20.2793192500466,
-    "fail_evidence": 0.06160774094440419
+    "items_used": 157,
+    "observed_loss": -0.01910828025477707,
+    "pass_evidence": 41.810073616785786,
+    "fail_evidence": 0.042861147177192166,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 221
+     "median_items": 271
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -316,14 +321,15 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.037149355572403335,
-    "pass_evidence": 0.39557593773953603,
-    "fail_evidence": 0.012554712655734272
+    "pass_evidence": 0.28972514856757836,
+    "fail_evidence": 0.011590496928125475,
+    "final_z": 1.047840855190752
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.048,
-     "FAIL": 0.005,
-     "UNDECIDED": 0.947,
+     "PASS": 0.015,
+     "FAIL": 0.001,
+     "UNDECIDED": 0.984,
      "median_items": 1319
     },
     "group_sequential": {
@@ -364,14 +370,15 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.04094010614101592,
-    "pass_evidence": 0.20360572134526042,
-    "fail_evidence": 0.01918585384374016
+    "pass_evidence": 0.14827334398780245,
+    "fail_evidence": 0.01645272695037473,
+    "final_z": 0.7028732160360001
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.02,
-     "FAIL": 0.011,
-     "UNDECIDED": 0.969,
+     "PASS": 0.007,
+     "FAIL": 0.003,
+     "UNDECIDED": 0.99,
      "median_items": 1319
     },
     "group_sequential": {
@@ -410,17 +417,18 @@
    "grades_changed": 0.037333333333333336,
    "gate": {
     "verdict": "PASS",
-    "items_used": 294,
-    "observed_loss": 0.01020408163265306,
-    "pass_evidence": 20.333021570574928,
-    "fail_evidence": 0.03920759220347021
+    "items_used": 531,
+    "observed_loss": 0.018832391713747645,
+    "pass_evidence": 53.28186560168355,
+    "fail_evidence": 0.020297634640611954,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 378
+     "median_items": 451
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -458,17 +466,18 @@
    "grades_changed": 0.0006666666666666666,
    "gate": {
     "verdict": "PASS",
-    "items_used": 85,
+    "items_used": 98,
     "observed_loss": 0.0,
-    "pass_evidence": 20.182529455876054,
-    "fail_evidence": 0.13509342592152732
+    "pass_evidence": 40.929009574933914,
+    "fail_evidence": 0.10808165473472951,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 85
+     "median_items": 98
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -508,14 +517,15 @@
     "verdict": "UNDECIDED",
     "items_used": 1500,
     "observed_loss": 0.043333333333333335,
-    "pass_evidence": 0.1856507393557594,
-    "fail_evidence": 0.022870062669824665
+    "pass_evidence": 0.1382889037357498,
+    "fail_evidence": 0.020908752083585364,
+    "final_z": 0.6959202057243532
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.026,
-     "FAIL": 0.007,
-     "UNDECIDED": 0.967,
+     "PASS": 0.011,
+     "FAIL": 0.003,
+     "UNDECIDED": 0.986,
      "median_items": 1500
     },
     "group_sequential": {
@@ -554,17 +564,18 @@
    "grades_changed": 0.0,
    "gate": {
     "verdict": "PASS",
-    "items_used": 85,
+    "items_used": 98,
     "observed_loss": 0.0,
-    "pass_evidence": 20.182529455876054,
-    "fail_evidence": 0.13509342592152732
+    "pass_evidence": 40.929009574933914,
+    "fail_evidence": 0.10808165473472951,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 85
+     "median_items": 98
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -602,17 +613,18 @@
    "grades_changed": 0.009333333333333334,
    "gate": {
     "verdict": "PASS",
-    "items_used": 75,
-    "observed_loss": -0.02666666666666667,
-    "pass_evidence": 20.357497958426745,
-    "fail_evidence": 0.14847021895844428
+    "items_used": 92,
+    "observed_loss": -0.021739130434782608,
+    "pass_evidence": 40.06404078419788,
+    "fail_evidence": 0.1053966665755891,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 85
+     "median_items": 98
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -650,17 +662,18 @@
    "grades_changed": 0.19333333333333333,
    "gate": {
     "verdict": "FAIL",
-    "items_used": 737,
-    "observed_loss": 0.09633649932157395,
-    "pass_evidence": 0.004377131334953995,
-    "fail_evidence": 20.813463530477843
+    "items_used": 827,
+    "observed_loss": 0.09673518742442563,
+    "pass_evidence": 0.0030020336737212406,
+    "fail_evidence": 41.40355480940785,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.002,
-     "FAIL": 0.998,
+     "PASS": 0.001,
+     "FAIL": 0.999,
      "UNDECIDED": 0.0,
-     "median_items": 739
+     "median_items": 881
     },
     "group_sequential": {
      "PASS": 0.0,
@@ -698,17 +711,18 @@
    "grades_changed": 0.036,
    "gate": {
     "verdict": "PASS",
-    "items_used": 294,
-    "observed_loss": 0.01020408163265306,
-    "pass_evidence": 20.333021570574928,
-    "fail_evidence": 0.03920759220347021
+    "items_used": 531,
+    "observed_loss": 0.018832391713747645,
+    "pass_evidence": 53.28186560168355,
+    "fail_evidence": 0.020297634640611954,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 378
+     "median_items": 449
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -748,14 +762,15 @@
     "verdict": "UNDECIDED",
     "items_used": 1500,
     "observed_loss": 0.06466666666666666,
-    "pass_evidence": 0.0066129341733528624,
-    "fail_evidence": 0.6774923951125471
+    "pass_evidence": 0.006453439904536057,
+    "fail_evidence": 0.5022233568833924,
+    "final_z": -1.304247197493527
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.009,
-     "FAIL": 0.082,
-     "UNDECIDED": 0.909,
+     "PASS": 0.002,
+     "FAIL": 0.037,
+     "UNDECIDED": 0.961,
      "median_items": 1500
     },
     "group_sequential": {
@@ -794,17 +809,18 @@
    "grades_changed": 0.006,
    "gate": {
     "verdict": "PASS",
-    "items_used": 85,
+    "items_used": 98,
     "observed_loss": 0.0,
-    "pass_evidence": 20.182529455876054,
-    "fail_evidence": 0.13509342592152732
+    "pass_evidence": 40.929009574933914,
+    "fail_evidence": 0.10808165473472951,
+    "final_z": null
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 85
+     "median_items": 98
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -841,18 +857,19 @@
    ],
    "grades_changed": 0.12133333333333333,
    "gate": {
-    "verdict": "UNDECIDED",
+    "verdict": "FAIL",
     "items_used": 1500,
     "observed_loss": 0.07066666666666667,
-    "pass_evidence": 0.004418573964009785,
-    "fail_evidence": 10.549321490289357
+    "pass_evidence": 0.004411648864747916,
+    "fail_evidence": 9.52419370800407,
+    "final_z": -2.2470176588194146
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.002,
-     "FAIL": 0.53,
-     "UNDECIDED": 0.468,
-     "median_items": 1429
+     "PASS": 0.0,
+     "FAIL": 1.0,
+     "UNDECIDED": 0.0,
+     "median_items": 1500
     },
     "group_sequential": {
      "PASS": 0.0,

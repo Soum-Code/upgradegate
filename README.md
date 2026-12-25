@@ -22,7 +22,7 @@ tool calls (1,500 single-turn questions from the
 | | 7B | +0.6 PASS | +0.1 PASS | +0.2 PASS |
 | 4-bit weights (AWQ) | 1.5B | -5.1 UNDECIDED | -4.3 UNDECIDED | -6.5 UNDECIDED |
 | | 7B | -0.3 PASS | -0.7 PASS | +0.2 PASS |
-| Model's own repetition penalty on | 1.5B (1.1) | -4.6 UNDECIDED | -2.1 PASS | -7.1 UNDECIDED |
+| Model's own repetition penalty on | 1.5B (1.1) | -4.6 UNDECIDED | -2.1 PASS | -7.1 FAIL |
 | | 7B (1.05) | +0.4 PASS | -0.3 PASS | -0.1 PASS |
 
 The two models ship different penalties, so that row does not separate model size from penalty strength.
@@ -31,10 +31,10 @@ Other changes, tested on the 1.5B model only:
 
 | Change | GSM8K: points (95% interval) | GSM8K verdict | SQuAD: points (95% interval) | SQuAD verdict |
 |---|---:|---|---:|---|
-| Chat template missing | -3.7 (-5.9 to -1.5) | UNDECIDED | -9.0 (-11.2 to -6.8) | FAIL after 737 |
-| GSM8K answers cut at 200 tokens | -38.7 (-41.4 to -36.0) | FAIL after 32 | 0.0 (unchanged) | PASS after 85 |
-| Transformers, default settings | -4.6 (-6.9 to -2.3) | UNDECIDED | -2.1 (-3.1 to -1.2) | PASS after 294 |
-| Transformers, repetition penalty off | -0.2 (-0.6 to +0.2) | PASS after 84 | 0.0 (0.0 to +0.1) | PASS after 85 |
+| Chat template missing | -3.7 (-5.9 to -1.5) | UNDECIDED | -9.0 (-11.2 to -6.8) | FAIL after 827 |
+| GSM8K answers cut at 200 tokens | -38.7 (-41.4 to -36.0) | FAIL after 33 | 0.0 (unchanged) | PASS after 98 |
+| Transformers, default settings | -4.6 (-6.9 to -2.3) | UNDECIDED | -2.1 (-3.1 to -1.2) | PASS after 531 |
+| Transformers, repetition penalty off | -0.2 (-0.6 to +0.2) | PASS after 97 | 0.0 (0.0 to +0.1) | PASS after 98 |
 
 **A hidden default explained the engine gap.** Moving from my vLLM script to Transformers cost 4.6 points on GSM8K. The model's
 published settings include `repetition_penalty: 1.1`. Transformers applies it by default; my vLLM script set its own sampling
@@ -54,11 +54,12 @@ texts (first two runs) but only 0.8% of grades. On the 7B model 0.4% of GSM8K gr
 tool-call grades changed less than 0.1%. The noisiest setup, 1.5B with 4-bit weights, changed 3.1% of GSM8K grades.
 [Other work](https://arxiv.org/abs/2612.01085) reports about 4-5% on different models and hardware, so measure your own setup.
 
-**UNDECIDED is common near the limit.** Seven of the 26 comparisons ended UNDECIDED, all on the 1.5B model, with losses between
-3.7 and 7.1 points. UNDECIDED means "not shown to be safe": do not release on it.
+**UNDECIDED is common near the limit.** Six of the 26 comparisons ended UNDECIDED, all on the 1.5B model, with losses between
+3.7 and 6.5 points. UNDECIDED means "not shown to be safe": do not release on it.
 
 The rules and expected outcomes for each round were [written down](docs/protocol.md) after a small pilot and before the full runs.
-The second round's expectations all held. Every comparison, with 95% intervals, is in [benchmark.md](results/benchmark.md) (1.5B)
+The second round's expectations all held. I improved the gate twice after seeing the results; the second change turned one
+UNDECIDED into the FAIL above. The [protocol](docs/protocol.md#changes-to-the-gate-after-both-rounds) shows what changed and why. Every comparison, with 95% intervals, is in [benchmark.md](results/benchmark.md) (1.5B)
 and [benchmark-7b.md](results/benchmark-7b.md) (7B). The grades behind them are in `data/`.
 
 ## Is it better than a simpler test?
@@ -67,28 +68,24 @@ Sometimes. This table is a simulation with 4,000 repeats and up to 1,300 questio
 
 | Method | Wrongly passes a change that is exactly at the limit | Passes a harmless change | Median questions, harmless change | Catches an 8-point loss |
 |---|---:|---:|---:|---:|
-| UpgradeGate | 3.2% | 99.6% | 326 | 84.4% |
+| UpgradeGate | 3.1% | 100.0% | 398 | 89.8% |
 | Group-sequential test, 5 looks, late-stopping (O'Brien-Fleming) | 5.6% | 100.0% | 520 | 94.6% |
 | Group-sequential test, 5 looks, early-stopping (Pocock) | 5.1% | 100.0% | 260 | 91.2% |
 | Fixed-size paired test | 5.3% | 100.0% | 1,300 | 95.2% |
 | Ordinary test, checked repeatedly | 30.1% | 99.1% | 80 | 93.4% |
 | Compare the two averages | 47.3% | 100.0% | 1,300 | 100.0% |
 
-- **UpgradeGate's advantage is strict error control at any moment.** You can check after every answer and stop, as long as you fix
-  the number of questions first. The group-sequential tests may only look at five planned points, and some of their wrong-pass
-  rates ran over 5% (up to 8.2%, when 6% of grades differ).
-- **It is not generally faster.** It needed fewer questions than the late-stopping test, but about as many as the early-stopping
-  one, which also caught more real losses.
-- **Simpler tests win** when you will grade every question anyway. With 20% of grades differing, UpgradeGate passed 95% of
-  harmless changes and the late-stopping group-sequential test passed 99%.
-- **UpgradeGate is weaker at proving a loss just past the limit.** The penalty cost the 1.5B model 7.1 points on tool calls (95%
-  interval 5.4 to 8.8). The fixed-size and late-stopping group-sequential tests returned FAIL in all 1,000 question orders. UpgradeGate
-  returned FAIL in 53% and UNDECIDED in 47%, including the order fixed in advance. It still blocks the release, but it does not
-  tell you the loss is proven. This is after [a fix](docs/protocol.md#change-to-the-gate-after-both-rounds) that raised it from 31%.
-- **Its verdict depends more on question order.** Across the real comparisons it gave its reported verdict in 47-100% of orders;
-  the fixed-size test gave its usual verdict in 98-100%.
+- **UpgradeGate's advantage is error control at any moment.** You can check after every answer and stop, as long as you fix the
+  number of questions first. If it has not stopped by the last question, one paired test decides. The group-sequential tests may
+  only look at five planned points, and some of their wrong-pass rates ran over 5% (up to 8.2%, when 6% of grades differ).
+- **It is not generally faster.** It needed fewer questions than the late-stopping test, but more than the early-stopping one at
+  12% and 20% of grades differing.
+- **A fixed-size test is still somewhat better at close calls** if you will grade every question anyway: it caught 95% of 8-point
+  losses against 90%, and 79% against 68% when 20% of grades differ. That is the price of being allowed to stop early.
+- **On the real data the two agree.** The fixed-size test gives the same verdict in all 26 comparisons. Over 1,000 question
+  orders, UpgradeGate gave its reported verdict in 96-100% of them and the fixed-size test in 98-100%.
 - **Noise shared by a whole run breaks the guarantee** for every method. If each run's accuracy shifts randomly by about
-  2 points, UpgradeGate wrongly passes 16.2% of the time with one run, 6.8% with five restarts and 4.5% with ten. Record several
+  2 points, UpgradeGate wrongly passes 19.1% of the time with one run, 8.0% with five restarts and 5.4% with ten. Record several
   restarts; the tool spreads the questions across them.
 
 ## Use it
@@ -99,10 +96,10 @@ upgradegate gate --baseline data/vllm-fp16__gsm8k__*.jsonl --candidate data/vllm
 ```
 
 ```
-PASS after 149 of 1319 items
-observed accuracy loss -1.3%, allowed 5.0%
+PASS after 157 of 1319 items
+observed accuracy loss -1.9%, allowed 5.0%
 loss over all 1319 usable items +0.7% (not part of the verdict)
-evidence needed 20: pass 20.3, fail 0.0616
+evidence needed 40: pass 41.8, fail 0.0429
 ```
 
 Each file is one run, with one line per question: `{"id": "q1", "correct": true}`. Scores between 0 and 1 also work for `gate`.
@@ -128,8 +125,8 @@ upgradegate order --baseline data/vllm-fp16__gsm8k__*.jsonl --runs 1
 ```
 
 Each line names a question and the candidate run that should answer it. Run `gate` on the unfinished candidate files as often as
-you like and stop at PASS or FAIL. Replaying recorded answers in steps of 50, the 8-bit model passed GSM8K after 150 of 1,319
-answers, and the missing chat template failed SQuAD after 750 of 1,500.
+you like and stop at PASS or FAIL. Replaying recorded answers in steps of 50, the 8-bit model passed GSM8K after 200 of 1,319
+answers, and the missing chat template failed SQuAD after 850 of 1,500.
 
 - Keep the baseline files, number of candidate runs, seed, margin and error rate the same at every check.
 - Do not shorten the baseline to match. With both files growing together, wrong passes at the limit rose from 3-4% to about 35%.
@@ -141,8 +138,10 @@ results. Trying several seeds and keeping the best verdict removes the guarantee
 ## How it works
 
 For each question, the loss is the baseline score minus the candidate score. UpgradeGate places two running bets: one wins if the
-loss is below the margin, the other if it is above. A bet that should not win has at most a 5% chance of ever growing 20-fold
-(Ville's inequality), so reaching 20 is the evidence needed to stop. Half of each stake is spread over 19 bet sizes, which
+loss is below the margin, the other if it is above. A bet that should not win has at most a 2.5% chance of ever growing 40-fold
+(Ville's inequality), so reaching 40 is the evidence needed to stop. If neither bet gets there by the last planned question, one
+paired test uses the other 2.5%. Early stops therefore have an exact guarantee; the last test is a large-sample approximation
+whose exact error was at most 2.6% in every case I computed (20 to 700 questions, limits of 1 to 10 points). Half of each stake is spread over 19 bet sizes, which
 settles clear cases early; the other half is sized for the planned number of questions, which helps with close ones. The code is in
 [gate.py](src/upgradegate/gate.py).
 

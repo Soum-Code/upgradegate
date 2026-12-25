@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
+from scipy import stats
 
-from upgradegate.gate import BETS, decide, items_needed, rerun_noise, wealth
+from upgradegate.gate import BETS, decide, final_test, items_needed, rerun_noise, wealth
 
 
 def paired(rng, n, drop, disagreement):
@@ -25,9 +26,9 @@ def test_wealth_matches_direct_products():
 
 
 def test_loss_just_past_the_margin_is_usually_found():
-    # the grid alone finds about 78% of these
+    # early stopping alone finds about 84% of these
     rng = np.random.default_rng(4)
-    assert sum(decide(*paired(rng, 1300, 0.08, 0.12), margin=0.05).verdict == "FAIL" for _ in range(1000)) >= 810
+    assert sum(decide(*paired(rng, 1300, 0.08, 0.12), margin=0.05).verdict == "FAIL" for _ in range(1000)) >= 865
 
 
 def test_wrong_decisions_stay_within_alpha_at_the_margin():
@@ -36,6 +37,19 @@ def test_wrong_decisions_stay_within_alpha_at_the_margin():
     # 0.05 plus three standard errors
     assert verdicts.count("PASS") / 1000 <= 0.071
     assert verdicts.count("FAIL") / 1000 <= 0.071
+
+
+@pytest.mark.parametrize("n", [20, 60, 100, 300])
+@pytest.mark.parametrize("disagreement", [0.05, 0.06, 0.12, 0.3])
+def test_final_test_is_within_its_half_of_alpha(n, disagreement):
+    """Exact chance of a wrong verdict when the true loss equals the margin, summed over all possible outcomes."""
+    worse, better = np.meshgrid(np.arange(n + 1), np.arange(n + 1), indexing="ij")
+    possible = worse + better <= n
+    worse, better = worse[possible], better[possible]
+    p = np.array([(disagreement + 0.05) / 2, (disagreement - 0.05) / 2, 1 - disagreement])
+    chance = stats.multinomial.pmf(np.stack([worse, better, n - worse - better], axis=1), n, p)
+    z = np.array([final_test(np.repeat([1.0, -1.0, 0.0], [w, b, n - w - b]), 0.05) for w, b in zip(worse, better)])
+    assert chance[z >= 1.96].sum() <= 0.027 and chance[z <= -1.96].sum() <= 0.027
 
 
 def test_harmless_change_passes_and_large_drop_fails():
