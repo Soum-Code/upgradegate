@@ -6,6 +6,7 @@ Each worker process loads one serving setup and performs its runs. One JSONL row
 import base64
 import io
 import json
+import math
 import os
 import random
 import re
@@ -54,12 +55,19 @@ def arguments_ok(arguments: dict, accepted: dict) -> bool:
     )
 
 
-def tools_ok(text: str, gold: list[dict]) -> bool:
-    """True when the reply makes exactly the expected calls, in any order."""
+def tool_calls(text: str) -> list[tuple] | None:
+    """The calls in a reply as (name, arguments), or None when one cannot be read."""
     try:
         calls = [json.loads(c) for c in re.findall(r"<tool_call>(.*?)</tool_call>", text, re.DOTALL)]
-        calls = [(c["name"], c["arguments"]) for c in calls]
+        return [(c["name"], c["arguments"]) for c in calls]
     except (ValueError, KeyError, TypeError):
+        return None
+
+
+def tools_ok(text: str, gold: list[dict]) -> bool:
+    """True when the reply makes exactly the expected calls, in any order."""
+    calls = tool_calls(text)
+    if calls is None:
         return False
     left = [next(iter(g.items())) for g in gold]
     for name, arguments in calls:
@@ -75,8 +83,59 @@ def grade(task: str, text: str, gold: list) -> bool:
         return tools_ok(text, gold)
     if task == "gsm8k":
         return last_number(text) == last_number(gold[0])
+    if task == "agent":  # HotpotQA's own exact-match rule, on whatever follows the last "Answer:"
+        _, found, final = text.rpartition("Answer:")
+        return bool(found) and normalise(final.strip().split("\n")[0]) == normalise(gold[0])
     answer = f" {normalise(text)} "
     return any(f" {normalise(g)} " in answer for g in gold)
+
+
+def use_tool(pages: dict[str, str], opened: set[str], name: str, arguments) -> str:
+    """Run one call of the agent task. pages maps the titles of one question's pages to their text."""
+    value = arguments.get({"search": "query", "open_page": "title"}.get(name)) if isinstance(arguments, dict) else None
+    if not isinstance(value, str):
+        return "Error: use search with a query or open_page with a title."
+    if name == "search":
+        words = {title: set(normalise(f"{title} {text}").split()) for title, text in pages.items()}
+        rarity = {
+            w: math.log(len(pages) / n) for w in normalise(value).split() if (n := sum(w in p for p in words.values()))
+        }
+        best = sorted(pages, key=lambda title: -sum(r for w, r in rarity.items() if w in words[title]))
+        return "Best matching pages: " + "; ".join(best[:3])
+    title = next((t for t in pages if normalise(t) == normalise(value)), None)
+    if title is None:
+        return "Error: no page has that title. Use a title from the search results."
+    if title in opened:  # also keeps a model that repeats itself within the context length
+        return "You have already opened this page. Its text is above."
+    opened.add(title)
+    return pages[title]
+
+
+def run_agent(items: list[dict], reply, steps: int = 8) -> list[tuple[str, int]]:
+    """Let the model call tools until it answers. reply maps items to (text, tokens) and is called once per step."""
+    chats = [{**item, "messages": list(item["messages"])} for item in items]
+    opened: list[set[str]] = [set() for _ in items]
+    said: list[list[str]] = [[] for _ in items]
+    tokens = [0] * len(items)
+    active = list(range(len(items)))
+    for _ in range(steps):
+        replies = reply([chats[i] for i in active])
+        going = []
+        for i, (text, count) in zip(active, replies, strict=True):
+            said[i].append(text)
+            tokens[i] += count
+            if "Answer:" in text or "<tool_call>" not in text:
+                continue
+            results = [use_tool(items[i]["pages"], opened[i], *call) for call in tool_calls(text) or []]
+            chats[i]["messages"].append({"role": "assistant", "content": text})
+            chats[i]["messages"] += [
+                {"role": "tool", "content": r} for r in results or ["Error: the tool call could not be read."]
+            ]
+            going.append(i)
+        active = going
+        if not active:
+            break
+    return [("\n---\n".join(turns), count) for turns, count in zip(said, tokens, strict=True)]
 
 
 def json_types(schema):
@@ -109,6 +168,30 @@ def tool_items(read_lines) -> list[dict]:
     return items
 
 
+def agent_items(rows) -> list[dict]:
+    """HotpotQA questions. Each needs facts from two of its ten Wikipedia pages, which only the tools reveal."""
+
+    def tool(name: str, description: str, argument: str) -> dict:
+        parameters = {"type": "object", "properties": {argument: {"type": "string"}}, "required": [argument]}
+        return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
+
+    tools = [
+        tool("search", "Find Wikipedia pages. Returns the titles of the three best matches.", "query"),
+        tool("open_page", "Read a Wikipedia page, given its exact title.", "title"),
+    ]
+    items = []
+    for r in rows:
+        pages = dict(zip(r["context"]["title"], map("".join, r["context"]["sentences"]), strict=True))
+        if sum(map(len, pages.values())) <= 12000:  # all pages together must fit the context used here
+            prompt = (
+                f"Question: {r['question']}\n\nUse the tools to find the facts. You may need more than one page. When you "
+                "know the answer, reply with only: Answer: <the shortest exact answer, or yes or no>"
+            )
+            messages = [{"role": "user", "content": prompt}]
+            items.append({"id": r["id"], "messages": messages, "tools": tools, "pages": pages, "gold": [r["answer"]]})
+    return items
+
+
 def load_items(task: str, n: int) -> list[dict]:
     from datasets import load_dataset
     from huggingface_hub import hf_hub_download
@@ -122,6 +205,15 @@ def load_items(task: str, n: int) -> list[dict]:
             return Path(path).read_text(encoding="utf-8").splitlines()
 
         items = tool_items(read_lines)
+    elif task == "agent":
+        path = hf_hub_download(  # one file, because load_dataset would also fetch 330 MB of training data
+            "hotpotqa/hotpot_qa",
+            "distractor/validation-00000-of-00001.parquet",
+            repo_type="dataset",
+            revision="1908d6afbbead072334abe2965f91bd2709910ab",
+        )
+        rows = load_dataset("parquet", data_files=path, split="train")
+        items = agent_items(rows)
     elif task == "gsm8k":
         rows = load_dataset("openai/gsm8k", "main", split="test")
         items = [
@@ -209,6 +301,13 @@ def prompt_text(setup: dict, tok, item: dict) -> str:
     return tok.apply_chat_template(chat, tools=item.get("tools"), tokenize=False, add_generation_prompt=True)
 
 
+def answer(setup: dict, tok, generate, items: list[dict], max_tokens: int, batch: int = 0) -> list[tuple[str, int]]:
+    def reply(chats: list[dict]) -> list[tuple[str, int]]:
+        return generate([prompt_text(setup, tok, chat) for chat in chats], max_tokens, batch)
+
+    return run_agent(items, reply) if items and "pages" in items[0] else reply(items)
+
+
 def command(*args: str) -> subprocess.CompletedProcess:
     done = subprocess.run([sys.executable, "-m", "upgradegate.cli", *args], check=False, capture_output=True, text=True)
     if done.returncode == 3:
@@ -216,7 +315,7 @@ def command(*args: str) -> subprocess.CompletedProcess:
     return done
 
 
-def stop_early(name: str, task: str, items: list[dict], early: dict, answer) -> dict:
+def stop_early(name: str, task: str, items: list[dict], early: dict, answer_items) -> dict:
     """Answer in test order, run the gate after every chunk and stop at PASS or FAIL. Then answer everything to compare."""
     baseline = ["--baseline", early["baseline"]]
     order = [json.loads(line)["id"] for line in command("order", *baseline).stdout.splitlines()]
@@ -225,7 +324,7 @@ def stop_early(name: str, task: str, items: list[dict], early: dict, answer) -> 
 
     def answer_into(path: Path, ids: list[str], clock: str) -> None:
         started = time.time()
-        texts = answer([by_id[i] for i in ids])
+        texts = answer_items([by_id[i] for i in ids])
         seconds[clock] += time.time() - started
         with path.open("a", encoding="utf-8") as f:
             for i, (text, tokens) in zip(ids, texts, strict=True):
@@ -269,7 +368,7 @@ def worker(setup: dict) -> None:
                 task,
                 items,
                 setup["early"],
-                lambda chunk, limit=spec["max_tokens"]: generate([prompt_text(setup, tok, i) for i in chunk], limit, 0),
+                lambda chunk, limit=spec["max_tokens"]: answer(setup, tok, generate, chunk, limit),
             )
             print("LIVE " + json.dumps(result), flush=True)
             with (OUT / "live.jsonl").open("a") as f:
@@ -278,9 +377,8 @@ def worker(setup: dict) -> None:
         for run in setup["runs"]:
             order = list(range(len(items)))
             random.Random(run["order"]).shuffle(order)
-            prompts = [prompt_text(setup, tok, items[i]) for i in order]
             t0 = time.time()
-            texts = generate(prompts, spec["max_tokens"], run.get("batch", 0))
+            texts = answer(setup, tok, generate, [items[i] for i in order], spec["max_tokens"], run.get("batch", 0))
             seconds = time.time() - t0
             path = OUT / f"{setup['name']}__{task}__{run['id']}.jsonl"
             correct = 0

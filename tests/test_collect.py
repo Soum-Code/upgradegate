@@ -6,7 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 import collect
-from collect import grade, json_types, stop_early
+from collect import agent_items, answer, grade, json_types, stop_early
 
 GOLD = [{"play": {"artist": ["Maroon 5"], "minutes": [15], "shuffle": ["", False]}}, {"stop": {}}]
 
@@ -56,3 +56,80 @@ def test_live_run_stops_early_and_matches_the_full_run(tmp_path, monkeypatch, ri
     assert result["answered"] < 300
     assert result["stopped_output"][0].startswith(word)
     assert result["stopped_output"][0] == result["full_output"][0]
+
+
+PAGES = {
+    "Ed Wood (film)": "A film by Tim Burton.",
+    "Tim Burton": "Burton was born in Burbank.",
+    "Burbank": "A city.",
+    "Paris": "A big city.",
+}
+
+
+def play(*turns):
+    """Run one agent question against scripted replies. Returns the transcript, its tokens and every chat the model saw."""
+    row = {
+        "id": "a1",
+        "question": "Where was the director of Ed Wood born?",
+        "answer": "Burbank",
+        "context": {"title": list(PAGES), "sentences": [[text] for text in PAGES.values()]},
+    }
+    seen, script = [], iter(turns)
+
+    class Tokenizer:
+        def apply_chat_template(self, chat, tools, **_):
+            assert [t["function"]["name"] for t in tools] == ["search", "open_page"]
+            seen.append([m["content"] for m in chat])
+            return ""
+
+    [(text, tokens)] = answer(
+        {}, Tokenizer(), lambda prompts, *_: [(next(script), 5)] * len(prompts), agent_items([row]), 9
+    )
+    return text, tokens, seen
+
+
+def test_agent_looks_things_up_over_several_turns():
+    text, tokens, seen = play(
+        reply(("search", {"query": "the film Ed Wood"})),
+        reply(("open_page", {"title": "ed wood (film)"}), ("open_page", {"title": "Tim Burton"})),
+        "Answer: burbank.",
+    )
+    assert "Burton was born" not in seen[0][0]  # the question alone does not reveal the pages
+    assert seen[1][-1].startswith("Best matching pages: Ed Wood (film)")
+    assert seen[2][-2:] == [PAGES["Ed Wood (film)"], PAGES["Tim Burton"]]
+    assert tokens == 15
+    assert grade("agent", text, ["Burbank"])
+
+
+def test_agent_can_recover_from_bad_calls():
+    text, _, seen = play(
+        "<tool_call>{broken</tool_call>",
+        reply(("fly", {"to": "Burbank"})),
+        reply(("search", "Ed Wood")),
+        reply(("open_page", {"title": "London"})),
+        reply(("open_page", {"title": "Paris"})),
+        reply(("open_page", {"title": "Paris"})),
+        "Answer: Burbank",
+    )
+    assert [chat[-1].split(".")[0] for chat in seen[1:]] == [
+        "Error: the tool call could not be read",
+        "Error: use search with a query or open_page with a title",
+        "Error: use search with a query or open_page with a title",
+        "Error: no page has that title",
+        "A big city",
+        "You have already opened this page",
+    ]
+    assert grade("agent", text, ["Burbank"])
+
+
+def test_agent_stops_after_eight_replies_or_without_a_call():
+    text, tokens, _ = play(*[reply(("search", {"query": "Burbank"}))] * 9)
+    assert tokens == 40
+    assert not grade("agent", text, ["Burbank"])
+    assert not grade("agent", play("It is Burbank.")[0], ["Burbank"])
+
+
+@pytest.mark.parametrize("text", ["Answer: Burbank, not Paris", "Answer:", "Answer: yes\nAnswer: no"])
+def test_agent_answer_must_match_exactly(text):
+    assert not grade("agent", text, ["Burbank"])
+    assert not grade("agent", text, ["yes"])

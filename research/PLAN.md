@@ -64,6 +64,7 @@ Fixed later: `plan` takes the expected loss and shows what its count can settle.
 Third independent review (same day, new agents). Fixed: the loss range ignored answers after the verdict; a setup compared with itself
 passed; related questions raise wrong passes and nothing said so; the 7B results were shown only at 5 points; a stale README line.
 
-In progress: live early stopping (`scripts/jobs/live.json`), waiting for the weekly Kaggle GPU quota.
+In progress, both waiting for the weekly Kaggle GPU quota: live early stopping (`scripts/jobs/live.json`) and the multi-step agent
+round (`agent-small`, `agent-7b-16bit` and `agent-7b-quantised`).
 
-Not done: a multi-step agent workload, other model families, other GPUs, Docker (not needed for a small Python package).
+Not done: other model families, other GPUs, Docker (not needed for a small Python package).

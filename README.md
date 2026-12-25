@@ -194,7 +194,8 @@ settles clear cases early; the other half is sized for the planned number of que
 ## Limits
 
 - One model family at two sizes, one GPU type and three tasks. Larger models or production GPUs may behave differently.
-- Tool calls are single-turn. There is no multi-step agent test.
+- The tool-call results are single-turn. A [multi-step agent test](docs/protocol.md#fourth-round-a-multi-step-agent) is written
+  (`scripts/jobs/agent-*.json`) but has not run on a GPU yet, so there are no agent results.
 - The tool-call grader is a simplified version of the official one, so its scores are not leaderboard scores.
 - The 7B baseline ran on two GPUs and its quantised versions on one, so those comparisons include that difference too.
 - Questions must be independent. If many are reworded copies of each other, wrong passes rise: to about 14% in a simulation with five
