@@ -15,6 +15,7 @@ from pathlib import Path
 
 JOB = None  # replaced by kaggle_run.py
 OUT = Path("outcomes")
+LOOSE = re.compile(r"[ ,./\-_*^'\"]")  # ignored when comparing text arguments
 NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 
 
@@ -28,17 +29,96 @@ def normalise(text: str) -> str:
     return " ".join(w for w in text.split() if w not in {"a", "an", "the"})
 
 
-def grade(task: str, text: str, gold: list[str]) -> bool:
+def value_ok(value, accepted) -> bool:
+    """Compare an argument with one accepted value. Dictionaries hold a list of accepted values per key."""
+    if isinstance(accepted, dict):
+        return isinstance(value, dict) and arguments_ok(value, accepted)
+    if isinstance(accepted, list):
+        same_length = isinstance(value, list) and len(value) == len(accepted)
+        return same_length and all(value_ok(v, a) for v, a in zip(value, accepted, strict=True))
+    if isinstance(accepted, str):
+        return isinstance(value, str) and LOOSE.sub("", value.lower()) == LOOSE.sub("", accepted.lower())
+    if isinstance(accepted, bool) or isinstance(value, bool):
+        return value is accepted
+    return value == accepted
+
+
+def arguments_ok(arguments: dict, accepted: dict) -> bool:
+    options = {k: v if isinstance(v, list) else [v] for k, v in accepted.items()}
+    return arguments.keys() <= options.keys() and all(
+        any(value_ok(arguments[k], o) for o in v) if k in arguments else "" in v for k, v in options.items()
+    )
+
+
+def tools_ok(text: str, gold: list[dict]) -> bool:
+    """True when the reply makes exactly the expected calls, in any order."""
+    try:
+        calls = [json.loads(c) for c in re.findall(r"<tool_call>(.*?)</tool_call>", text, re.DOTALL)]
+        calls = [(c["name"], c["arguments"]) for c in calls]
+    except (ValueError, KeyError, TypeError):
+        return False
+    left = [next(iter(g.items())) for g in gold]
+    for name, arguments in calls:
+        found = [g for g in left if g[0] == name and isinstance(arguments, dict) and arguments_ok(arguments, g[1])]
+        if not found:
+            return False
+        left.remove(found[0])
+    return not left
+
+
+def grade(task: str, text: str, gold: list) -> bool:
+    if task == "tools":
+        return tools_ok(text, gold)
     if task == "gsm8k":
         return last_number(text) == last_number(gold[0])
     answer = f" {normalise(text)} "
     return any(f" {normalise(g)} " in answer for g in gold)
 
 
+def json_types(schema):
+    """Rename the dataset's Python type names to JSON Schema ones."""
+    names = {"dict": "object", "float": "number", "tuple": "array", "any": "string"}
+    if isinstance(schema, dict):
+        return {k: names.get(v, v) if k == "type" and isinstance(v, str) else json_types(v) for k, v in schema.items()}
+    return [json_types(v) for v in schema] if isinstance(schema, list) else schema
+
+
+def tool_items(read_lines) -> list[dict]:
+    """Single-turn questions of the Berkeley Function Calling Leaderboard. read_lines maps a file name to its lines."""
+    items = []
+    for part in ("simple", "multiple", "parallel", "parallel_multiple", "live_simple", "live_multiple"):
+        answers = {}
+        for line in read_lines(f"possible_answer/BFCL_v3_{part}.json"):
+            row = json.loads(line)
+            answers[row["id"]] = row["ground_truth"]
+        for line in read_lines(f"BFCL_v3_{part}.json"):
+            row = json.loads(line)
+            if row["id"] in answers and len(line) <= 12000:  # longer tool lists do not fit the context used here
+                items.append(
+                    {
+                        "id": row["id"],
+                        "messages": row["question"][0],
+                        "tools": [{"type": "function", "function": json_types(f)} for f in row["function"]],
+                        "gold": answers[row["id"]],
+                    }
+                )
+    return items
+
+
 def load_items(task: str, n: int) -> list[dict]:
     from datasets import load_dataset
+    from huggingface_hub import hf_hub_download
 
-    if task == "gsm8k":
+    if task == "tools":
+        repo = "gorilla-llm/Berkeley-Function-Calling-Leaderboard"
+        commit = "61fc0608cfd831fcfbbaa676ebdfef0ed963eeda"
+
+        def read_lines(name: str) -> list[str]:
+            path = hf_hub_download(repo, name, repo_type="dataset", revision=commit)
+            return Path(path).read_text(encoding="utf-8").splitlines()
+
+        items = tool_items(read_lines)
+    elif task == "gsm8k":
         rows = load_dataset("openai/gsm8k", "main", split="test")
         items = [
             {
@@ -66,11 +146,20 @@ def load_items(task: str, n: int) -> list[dict]:
 def vllm_engine(setup: dict):
     from vllm import LLM, SamplingParams
 
-    llm = LLM(model=setup["model"], dtype="half", gpu_memory_utilization=0.85, max_model_len=2048, seed=0)
+    llm = LLM(
+        model=setup["model"],
+        dtype="half",
+        gpu_memory_utilization=0.85,
+        max_model_len=setup.get("context", 2048),
+        tensor_parallel_size=setup.get("gpus", 1),
+        seed=0,
+    )
 
     def generate(prompts: list[str], max_tokens: int, batch: int) -> list[tuple[str, int]]:
         llm.reset_prefix_cache()
-        params = SamplingParams(temperature=0, max_tokens=max_tokens)
+        params = SamplingParams(
+            temperature=0, max_tokens=max_tokens, repetition_penalty=setup.get("repetition_penalty", 1.0)
+        )
         texts: list[tuple[str, int]] = []
         # batch 0 lets the engine schedule everything; otherwise submit fixed-size groups
         size = batch or len(prompts)
@@ -120,12 +209,14 @@ def worker(setup: dict) -> None:
             random.Random(run["order"]).shuffle(order)
             prompts = []
             for i in order:
-                chat = [{"role": "user", "content": items[i]["prompt"]}]
+                chat = items[i].get("messages") or [{"role": "user", "content": items[i]["prompt"]}]
                 raw = setup.get("template") == "missing"
                 prompts.append(
                     items[i]["prompt"]
                     if raw
-                    else tok.apply_chat_template(chat, tokenize=False, add_generation_prompt=True)
+                    else tok.apply_chat_template(
+                        chat, tools=items[i].get("tools"), tokenize=False, add_generation_prompt=True
+                    )
                 )
             t0 = time.time()
             texts = generate(prompts, spec["max_tokens"], run.get("batch", 0))
@@ -177,9 +268,12 @@ def main() -> None:
     queue, running, failed = list(range(len(JOB["setups"]))), {}, []
     while queue or running:
         for gpu in range(gpus):
-            if gpu not in running and queue:
+            wide = bool(queue) and JOB["setups"][queue[0]].get("gpus", 1) > 1  # needs every GPU to itself
+            shared = any(JOB["setups"][i].get("gpus", 1) > 1 for i, _ in running.values())
+            if queue and gpu not in running and not (wide and running) and not shared:
                 i = queue.pop(0)
-                child_env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu)}
+                devices = ",".join(map(str, range(gpus))) if wide else str(gpu)
+                child_env = {**os.environ, "CUDA_VISIBLE_DEVICES": devices}
                 running[gpu] = (i, subprocess.Popen([sys.executable, __file__, "--worker", str(i)], env=child_env))
         for gpu, (i, process) in list(running.items()):
             if process.poll() is not None:
