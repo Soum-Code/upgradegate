@@ -14,7 +14,7 @@ Claim a reproducible tool and an independent measurement, **not a new statistica
 ## User's instructions
 
 - Build autonomously; no approval needed for the build, project installs or free cloud GPUs (Kaggle, private notebooks).
-- Commit and push every change. Repo: private `Soum-Code/upgradegate`. Do not make it public without asking.
+- Commit and push every change. Repo: `Soum-Code/upgradegate`, public since 25 December 2026 at the user's request.
 - No paid services. Resume after usage limits reset.
 - Done: seven-section catalogue in `docs/project-catalogue.md` (60 ideas, 51 trends, 33 opened postings are in `raw_research.json`).
 - Slow commands: split into independent parallel parts; measurement scripts about a minute where reliable.
