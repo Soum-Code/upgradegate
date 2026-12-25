@@ -171,6 +171,8 @@ def items_needed(
     # a fixed-size test needs fewer items than the gate, so start there
     z = stats.norm.ppf(1 - alpha) + stats.norm.ppf(power)
     low = high = max(1, int(z**2 * (disagreement - expected_loss**2) / (margin - expected_loss) ** 2))
+    if low > 10_000:
+        raise ValueError(f"needs more than {low} questions, too many to simulate")
     while not enough(high):
         low, high = high, 2 * high
     while high - low > max(1, high // 50):

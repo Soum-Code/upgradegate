@@ -141,6 +141,11 @@ def test_planned_items_give_the_requested_power(loss):
     assert 0.74 <= passed <= 0.86
 
 
+def test_plan_refuses_sizes_it_cannot_simulate():
+    with pytest.raises(ValueError, match="too many to simulate"):
+        items_needed(0.01, 0.1, expected_loss=0.008)
+
+
 def test_checking_while_answers_arrive_matches_the_full_run():
     rng = np.random.default_rng(6)
     for drop in (0.0, 0.05, 0.12):

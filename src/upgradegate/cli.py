@@ -35,7 +35,8 @@ def read_runs(paths: list[Path], planned: list[str] | None = None) -> tuple[list
     paths = expand(paths)
     runs = []
     for path in paths:
-        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        # not splitlines(), which also splits at characters that JSON allows inside a text, such as U+2028
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
         scores = {str(r["id"]): float(r["correct"]) for r in rows}
         if len(scores) != len(rows) or not rows:
             raise ValueError(f"{path}: empty file or repeated item ids")

@@ -34,8 +34,8 @@ The candidate may only contain questions that the baseline has.
 
 - `upgradegate noise run1.jsonl run2.jsonl` measures how much an unchanged setup disagrees with itself.
 - `upgradegate plan --margin 0.05 --disagreement 0.12 --expected-loss 0.02` estimates how many questions UpgradeGate needs to pass
-  a change that really loses 2 points, 80% of the time. The count can be off by about 10%. It simulates the gate, so allow up to a
-  minute.
+  a change that really loses 2 points, 80% of the time. The count can be off by about 10%. It simulates the gate, so allow a
+  minute, or several for limits near 1 point. Above 10,000 questions it stops and only says how many are needed at least.
 
 ```
 about 1064 questions

@@ -26,6 +26,15 @@ def test_exit_code_and_verdict(run_file, capsys, right, code, word):
     assert out.startswith(word) and "only one run" in out
 
 
+def test_unusual_line_breaks_inside_an_answer(tmp_path):
+    for name in ("base.jsonl", "candidate.jsonl"):
+        rows = [{"id": i, "correct": True, "text": "a\u2028b\x85c"} for i in range(200)]
+        lines = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
+        (tmp_path / name).write_text(lines, encoding="utf-8")
+    base, candidate = str(tmp_path / "base.jsonl"), str(tmp_path / "candidate.jsonl")
+    assert main(["gate", "--baseline", base, "--candidate", candidate, "--margin", "0.05"]) == 0
+
+
 def test_row_order_does_not_change_the_result(run_file, capsys):
     base = run_file("base.jsonl", np.ones(100))
     scores = np.arange(100) % 7 != 0
