@@ -52,8 +52,8 @@ def scenario(seed: int, row: dict, bounds: np.ndarray) -> dict:
     every = np.arange(1, ITEMS + 1)
     peeks = np.arange(50, ITEMS + 1, 10)
     looks = np.ceil(np.arange(1, LOOKS + 1) * ITEMS / LOOKS).astype(int)
-    passing = np.stack([wealth(MARGIN - x, 1 - MARGIN) for x in loss]) >= 1 / ALPHA
-    failing = np.stack([wealth(x - MARGIN, 1 + MARGIN) for x in loss]) >= 1 / ALPHA
+    passing = np.stack([wealth(MARGIN - x, 1 - MARGIN, ALPHA) for x in loss]) >= 1 / ALPHA
+    failing = np.stack([wealth(x - MARGIN, 1 + MARGIN, ALPHA) for x in loss]) >= 1 / ALPHA
     crit = stats.norm.ppf(1 - ALPHA)
     zp, zl, zf = z_scores(loss, peeks), z_scores(loss, looks), z_scores(loss, np.array([ITEMS]))
     raw = MARGIN - loss.mean(axis=1, keepdims=True)
@@ -70,7 +70,7 @@ def main() -> None:
     bounds = obrien_fleming(np.random.default_rng(0))
     rows = []
     for disagreement in (0.06, 0.12, 0.2):
-        for drop in (0.0, 0.05, 0.1):
+        for drop in (0.0, 0.05, 0.07, 0.08, 0.1):
             if drop <= disagreement:
                 rows.append({"disagreement": disagreement, "true_drop": drop, "run_sd": 0.0, "restarts": 1})
     for run_sd in (0.01, 0.02):

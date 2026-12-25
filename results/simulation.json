@@ -16,8 +16,8 @@
     "upgradegate": {
      "pass": 1.0,
      "fail": 0.0,
-     "median_items": 168,
-     "p90_items": 406
+     "median_items": 195,
+     "p90_items": 414
     },
     "group_sequential": {
      "pass": 1.0,
@@ -52,8 +52,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0385,
-     "fail": 0.033,
+     "pass": 0.041,
+     "fail": 0.029,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -90,10 +90,10 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.9892,
-     "fail": 0.001,
-     "median_items": 292,
-     "p90_items": 759
+     "pass": 0.996,
+     "fail": 0.0,
+     "median_items": 326,
+     "p90_items": 698
     },
     "group_sequential": {
      "pass": 0.9998,
@@ -128,8 +128,8 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0333,
-     "fail": 0.0328,
+     "pass": 0.0318,
+     "fail": 0.03,
      "median_items": 1300,
      "p90_items": 1300
     },
@@ -161,19 +161,95 @@
   },
   {
    "disagreement": 0.12,
+   "true_drop": 0.07,
+   "run_sd": 0.0,
+   "restarts": 1,
+   "gates": {
+    "upgradegate": {
+     "pass": 0.0015,
+     "fail": 0.4597,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "group_sequential": {
+     "pass": 0.0003,
+     "fail": 0.6745,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "fixed_size": {
+     "pass": 0.0003,
+     "fail": 0.6955,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "repeated_peeking": {
+     "pass": 0.0835,
+     "fail": 0.8017,
+     "median_items": 270,
+     "p90_items": 1300
+    },
+    "raw_threshold": {
+     "pass": 0.0152,
+     "fail": 0.9848,
+     "median_items": 1300,
+     "p90_items": 1300
+    }
+   }
+  },
+  {
+   "disagreement": 0.12,
+   "true_drop": 0.08,
+   "run_sd": 0.0,
+   "restarts": 1,
+   "gates": {
+    "upgradegate": {
+     "pass": 0.0005,
+     "fail": 0.8442,
+     "median_items": 665,
+     "p90_items": 1300
+    },
+    "group_sequential": {
+     "pass": 0.0,
+     "fail": 0.9455,
+     "median_items": 780,
+     "p90_items": 1300
+    },
+    "fixed_size": {
+     "pass": 0.0,
+     "fail": 0.9515,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "repeated_peeking": {
+     "pass": 0.0485,
+     "fail": 0.9337,
+     "median_items": 180,
+     "p90_items": 690
+    },
+    "raw_threshold": {
+     "pass": 0.0005,
+     "fail": 0.9995,
+     "median_items": 1300,
+     "p90_items": 1300
+    }
+   }
+  },
+  {
+   "disagreement": 0.12,
    "true_drop": 0.1,
    "run_sd": 0.0,
    "restarts": 1,
    "gates": {
     "upgradegate": {
      "pass": 0.0,
-     "fail": 0.9982,
-     "median_items": 213,
-     "p90_items": 537
+     "fail": 1.0,
+     "median_items": 243,
+     "p90_items": 543
     },
     "group_sequential": {
      "pass": 0.0,
-     "fail": 0.9998,
+     "fail": 1.0,
      "median_items": 520,
      "p90_items": 780
     },
@@ -184,8 +260,8 @@
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.0182,
-     "fail": 0.9818,
+     "pass": 0.0175,
+     "fail": 0.9825,
      "median_items": 90,
      "p90_items": 270
     },
@@ -204,28 +280,28 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.8915,
-     "fail": 0.0022,
-     "median_items": 517,
-     "p90_items": 1300
+     "pass": 0.9475,
+     "fail": 0.0003,
+     "median_items": 509,
+     "p90_items": 1110
     },
     "group_sequential": {
-     "pass": 0.9905,
+     "pass": 0.991,
      "fail": 0.0,
      "median_items": 780,
      "p90_items": 1040
     },
     "fixed_size": {
-     "pass": 0.993,
+     "pass": 0.9928,
      "fail": 0.0,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.9832,
-     "fail": 0.0158,
-     "median_items": 130,
-     "p90_items": 460
+     "pass": 0.982,
+     "fail": 0.0165,
+     "median_items": 120,
+     "p90_items": 470
     },
     "raw_threshold": {
      "pass": 1.0,
@@ -242,32 +318,108 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0372,
-     "fail": 0.036,
+     "pass": 0.029,
+     "fail": 0.0312,
      "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
-     "pass": 0.056,
-     "fail": 0.0462,
+     "pass": 0.0473,
+     "fail": 0.051,
      "median_items": 1300,
      "p90_items": 1300
     },
     "fixed_size": {
-     "pass": 0.0568,
-     "fail": 0.049,
+     "pass": 0.0457,
+     "fail": 0.0535,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.2782,
-     "fail": 0.2677,
-     "median_items": 840,
+     "pass": 0.277,
+     "fail": 0.2645,
+     "median_items": 890,
      "p90_items": 1300
     },
     "raw_threshold": {
-     "pass": 0.482,
-     "fail": 0.518,
+     "pass": 0.491,
+     "fail": 0.509,
+     "median_items": 1300,
+     "p90_items": 1300
+    }
+   }
+  },
+  {
+   "disagreement": 0.2,
+   "true_drop": 0.07,
+   "run_sd": 0.0,
+   "restarts": 1,
+   "gates": {
+    "upgradegate": {
+     "pass": 0.004,
+     "fail": 0.2855,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "group_sequential": {
+     "pass": 0.001,
+     "fail": 0.4735,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "fixed_size": {
+     "pass": 0.001,
+     "fail": 0.4885,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "repeated_peeking": {
+     "pass": 0.094,
+     "fail": 0.6973,
+     "median_items": 350,
+     "p90_items": 1300
+    },
+    "raw_threshold": {
+     "pass": 0.0478,
+     "fail": 0.9523,
+     "median_items": 1300,
+     "p90_items": 1300
+    }
+   }
+  },
+  {
+   "disagreement": 0.2,
+   "true_drop": 0.08,
+   "run_sd": 0.0,
+   "restarts": 1,
+   "gates": {
+    "upgradegate": {
+     "pass": 0.003,
+     "fail": 0.5697,
+     "median_items": 1137,
+     "p90_items": 1300
+    },
+    "group_sequential": {
+     "pass": 0.0,
+     "fail": 0.7718,
+     "median_items": 1040,
+     "p90_items": 1300
+    },
+    "fixed_size": {
+     "pass": 0.0,
+     "fail": 0.7927,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
+    "repeated_peeking": {
+     "pass": 0.0555,
+     "fail": 0.865,
+     "median_items": 235,
+     "p90_items": 1140
+    },
+    "raw_threshold": {
+     "pass": 0.0047,
+     "fail": 0.9952,
      "median_items": 1300,
      "p90_items": 1300
     }
@@ -280,26 +432,26 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.0025,
-     "fail": 0.9247,
-     "median_items": 450,
-     "p90_items": 1168
+     "pass": 0.0013,
+     "fail": 0.9607,
+     "median_items": 464,
+     "p90_items": 1015
     },
     "group_sequential": {
      "pass": 0.0,
-     "fail": 0.9948,
+     "fail": 0.993,
      "median_items": 780,
      "p90_items": 1040
     },
     "fixed_size": {
      "pass": 0.0,
-     "fail": 0.9958,
+     "fail": 0.9945,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.0227,
-     "fail": 0.9768,
+     "pass": 0.0195,
+     "fail": 0.9792,
      "median_items": 130,
      "p90_items": 460
     },
@@ -318,32 +470,32 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.07,
-     "fail": 0.0757,
+     "pass": 0.0867,
+     "fail": 0.0732,
      "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
-     "pass": 0.1345,
-     "fail": 0.1275,
+     "pass": 0.1318,
+     "fail": 0.1217,
      "median_items": 1300,
      "p90_items": 1300
     },
     "fixed_size": {
-     "pass": 0.1363,
-     "fail": 0.1323,
+     "pass": 0.1303,
+     "fail": 0.1253,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.357,
-     "fail": 0.305,
-     "median_items": 470,
+     "pass": 0.3653,
+     "fail": 0.296,
+     "median_items": 460,
      "p90_items": 1300
     },
     "raw_threshold": {
-     "pass": 0.4815,
-     "fail": 0.5185,
+     "pass": 0.4915,
+     "fail": 0.5085,
      "median_items": 1300,
      "p90_items": 1300
     }
@@ -356,32 +508,32 @@
    "restarts": 5,
    "gates": {
     "upgradegate": {
-     "pass": 0.0408,
-     "fail": 0.0435,
+     "pass": 0.0475,
+     "fail": 0.0387,
      "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
-     "pass": 0.069,
-     "fail": 0.064,
+     "pass": 0.0705,
+     "fail": 0.0583,
      "median_items": 1300,
      "p90_items": 1300
     },
     "fixed_size": {
-     "pass": 0.07,
-     "fail": 0.0658,
+     "pass": 0.0707,
+     "fail": 0.0602,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.324,
-     "fail": 0.2517,
-     "median_items": 640,
+     "pass": 0.323,
+     "fail": 0.2515,
+     "median_items": 710,
      "p90_items": 1300
     },
     "raw_threshold": {
-     "pass": 0.4795,
-     "fail": 0.5205,
+     "pass": 0.4818,
+     "fail": 0.5182,
      "median_items": 1300,
      "p90_items": 1300
     }
@@ -394,32 +546,32 @@
    "restarts": 10,
    "gates": {
     "upgradegate": {
-     "pass": 0.039,
-     "fail": 0.0415,
+     "pass": 0.0365,
+     "fail": 0.0362,
      "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
-     "pass": 0.0622,
-     "fail": 0.0548,
+     "pass": 0.063,
+     "fail": 0.0607,
      "median_items": 1300,
      "p90_items": 1300
     },
     "fixed_size": {
-     "pass": 0.0645,
-     "fail": 0.0553,
+     "pass": 0.064,
+     "fail": 0.0602,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.3307,
-     "fail": 0.2527,
-     "median_items": 650,
+     "pass": 0.3135,
+     "fail": 0.253,
+     "median_items": 690,
      "p90_items": 1300
     },
     "raw_threshold": {
-     "pass": 0.4798,
-     "fail": 0.5202,
+     "pass": 0.4728,
+     "fail": 0.5272,
      "median_items": 1300,
      "p90_items": 1300
     }
@@ -432,32 +584,32 @@
    "restarts": 1,
    "gates": {
     "upgradegate": {
-     "pass": 0.1527,
-     "fail": 0.1638,
+     "pass": 0.1623,
+     "fail": 0.1812,
      "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
-     "pass": 0.2385,
-     "fail": 0.2338,
-     "median_items": 1300,
-     "p90_items": 1300
-    },
-    "fixed_size": {
-     "pass": 0.2442,
+     "pass": 0.2248,
      "fail": 0.2397,
      "median_items": 1300,
      "p90_items": 1300
     },
+    "fixed_size": {
+     "pass": 0.2303,
+     "fail": 0.245,
+     "median_items": 1300,
+     "p90_items": 1300
+    },
     "repeated_peeking": {
-     "pass": 0.415,
-     "fail": 0.3495,
-     "median_items": 290,
+     "pass": 0.3987,
+     "fail": 0.354,
+     "median_items": 310,
      "p90_items": 1300
     },
     "raw_threshold": {
-     "pass": 0.4948,
-     "fail": 0.5052,
+     "pass": 0.484,
+     "fail": 0.516,
      "median_items": 1300,
      "p90_items": 1300
     }
@@ -470,32 +622,32 @@
    "restarts": 5,
    "gates": {
     "upgradegate": {
-     "pass": 0.0583,
-     "fail": 0.068,
+     "pass": 0.068,
+     "fail": 0.0717,
      "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
-     "pass": 0.1143,
-     "fail": 0.109,
+     "pass": 0.1175,
+     "fail": 0.1165,
      "median_items": 1300,
      "p90_items": 1300
     },
     "fixed_size": {
-     "pass": 0.1168,
-     "fail": 0.1118,
+     "pass": 0.118,
+     "fail": 0.1195,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.3367,
-     "fail": 0.3023,
-     "median_items": 500,
+     "pass": 0.3488,
+     "fail": 0.2948,
+     "median_items": 520,
      "p90_items": 1300
     },
     "raw_threshold": {
-     "pass": 0.483,
-     "fail": 0.517,
+     "pass": 0.4865,
+     "fail": 0.5135,
      "median_items": 1300,
      "p90_items": 1300
     }
@@ -508,32 +660,32 @@
    "restarts": 10,
    "gates": {
     "upgradegate": {
-     "pass": 0.0503,
-     "fail": 0.0455,
+     "pass": 0.045,
+     "fail": 0.0478,
      "median_items": 1300,
      "p90_items": 1300
     },
     "group_sequential": {
-     "pass": 0.084,
-     "fail": 0.0808,
+     "pass": 0.083,
+     "fail": 0.0805,
      "median_items": 1300,
      "p90_items": 1300
     },
     "fixed_size": {
-     "pass": 0.08,
-     "fail": 0.0828,
+     "pass": 0.0865,
+     "fail": 0.085,
      "median_items": 1300,
      "p90_items": 1300
     },
     "repeated_peeking": {
-     "pass": 0.3162,
-     "fail": 0.276,
-     "median_items": 630,
+     "pass": 0.3192,
+     "fail": 0.2762,
+     "median_items": 640,
      "p90_items": 1300
     },
     "raw_threshold": {
-     "pass": 0.4775,
-     "fail": 0.5225,
+     "pass": 0.484,
+     "fail": 0.516,
      "median_items": 1300,
      "p90_items": 1300
     }

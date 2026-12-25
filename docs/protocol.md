@@ -56,3 +56,25 @@ the same analysis and the same reporting rules.
 | vllm-int8 | tool calls: no loss over the margin | no loss over the margin |
 | vllm-awq4 | tool calls: loss | smaller loss than on 1.5B |
 | vllm-penalty | loss on GSM8K and tool calls | smaller loss than on 1.5B |
+
+# Change to the gate after both rounds
+
+Made on 25 December 2026, **after** seeing all results, because the gate too rarely called a 7.1-point loss a FAIL.
+
+The first gate spread its evidence evenly over 19 bet sizes, most of them far too large for a loss just past the margin. The new
+gate keeps half there and puts half on one bet sized for the planned number of questions. The number of questions must therefore
+be fixed before looking at results.
+
+I compared five replacements on simulated data only, not on the benchmark. The rule, set before that comparison: wrong verdicts
+at most 5%, at most 25% more questions on a harmless change, then the best detection of losses near the margin. Putting
+everything on the sized bet detected more but needed 51% more questions in one harmless case, so the rule excluded it.
+
+| | First gate | Changed gate |
+|---|---:|---:|
+| Simulation: wrong PASS or FAIL exactly at the margin | 3.1-4.0% | 2.9-4.1% |
+| Simulation, 12% of grades differ: finds a 7-point loss | 38% | 46% |
+| Simulation, 12% of grades differ: finds an 8-point loss | 78% | 84% |
+| Real 1.5B tool calls with the penalty: FAIL over 1,000 orders | 31% | 53% |
+
+None of the 26 reported verdicts changed. The reported question counts are the changed gate's; the first gate's are in the git
+history (commit 01866d0).

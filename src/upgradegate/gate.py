@@ -6,7 +6,7 @@ Items are paired: loss = baseline score - candidate score, in [-1, 1]. Two bets 
 * FAIL evidence bets against "the true loss is at most the margin".
 
 Under its null each bet is a nonnegative supermartingale starting at 1, so by Ville's inequality it reaches 1/alpha
-with probability at most alpha however often it is checked. Items must be in random order.
+with probability at most alpha however often it is checked. Items must be in random order, and their number fixed in advance.
 """
 
 from dataclasses import dataclass
@@ -26,11 +26,22 @@ class Decision:
     fail_evidence: float
 
 
-def wealth(payoff: np.ndarray, largest_loss: float) -> np.ndarray:
-    """Average wealth over a fixed grid of bets after each item. largest_loss is the worst possible payoff, as > 0."""
-    logs = np.cumsum(np.log1p(np.outer(BETS / largest_loss, payoff)), axis=1)
+def wealth(payoff: np.ndarray, largest_loss: float, alpha: float) -> np.ndarray:
+    """Wealth after each item. largest_loss is the worst possible payoff, as > 0.
+
+    Half the money is spread over the fixed grid, which settles clear cases early. The other half makes one bet sized to
+    reach 1/alpha by the last item, which is what a loss just past the margin needs. That bet uses the variance of
+    earlier items only, so it stays fair, but the number of items must be chosen before looking at results.
+    """
+    n = len(payoff)
+    seen = np.arange(1, n + 1) + 1  # one made-up item with variance 1/4 steadies the start
+    variance = (np.cumsum(payoff**2) + 0.25) / seen - (np.cumsum(payoff) / seen) ** 2
+    variance = np.concatenate([[0.25], variance[:-1]])
+    sized = np.minimum(np.sqrt(2 * np.log(1 / alpha) / (n * variance)), BETS[-1] / largest_loss)
+    logs = np.cumsum(np.log1p(np.vstack([np.outer(BETS / largest_loss, payoff), sized * payoff])), axis=1)
+    shares = np.append(np.full(len(BETS), 0.5 / len(BETS)), 0.5)
     peak = logs.max(axis=0)
-    return np.exp(np.minimum(peak, 700)) * np.exp(logs - peak).mean(axis=0)
+    return np.exp(np.minimum(peak, 700)) * (shares @ np.exp(logs - peak))
 
 
 def decide(baseline: np.ndarray, candidate: np.ndarray, margin: float, alpha: float = 0.05) -> Decision:
@@ -44,8 +55,8 @@ def decide(baseline: np.ndarray, candidate: np.ndarray, margin: float, alpha: fl
     if not (np.isfinite(scores).all() and scores.min() >= 0 and scores.max() <= 1):
         raise ValueError("scores must be between 0 and 1")
     loss = baseline - candidate
-    passing = wealth(margin - loss, 1 - margin)
-    failing = wealth(loss - margin, 1 + margin)
+    passing = wealth(margin - loss, 1 - margin, alpha)
+    failing = wealth(loss - margin, 1 + margin, alpha)
     decisive = np.flatnonzero((passing >= 1 / alpha) | (failing >= 1 / alpha))
     stop = int(decisive[0]) if len(decisive) else len(loss) - 1
     verdict = "UNDECIDED"

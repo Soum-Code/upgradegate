@@ -41,13 +41,15 @@ Done: prior-work check, pilot, gate, command line, simulation, protocol, full Ka
 
 Targets:
 
-- False passes at a true drop equal to the margin: 3.3-3.9% without run-level noise (met). With a 2-point shared run
-  shift: 15.3% with one run, 5.8% with five restarts, 5.0% with ten (missed below ten restarts).
-- Equivalent pairs: at least 89% PASS and at most 0.2% FAIL (met).
-- Median items against a fixed-size test with matched power: 59% fewer at 12% disagreement (met), 22% fewer at 20% (missed).
+- False passes at a true drop equal to the margin: 2.9-4.1% without run-level noise (met). With a 2-point shared run
+  shift: 16.2% with one run, 6.8% with five restarts, 4.5% with ten (missed below ten restarts).
+- Equivalent pairs: at least 94.8% PASS and 0.0% FAIL (met).
+- Median items against a fixed-size test with matched power: about 63% fewer at 12% disagreement, 41% fewer at 20% (met).
+
+These are for the gate as changed after both rounds; see the last section of `docs/protocol.md`.
 
 Second round (tool calls on both models, Qwen2.5-7B, isolated repetition penalty): done, all expectations held. Raw outcomes are
 compacted into `data/` (1.5B) and `data/7b/`. Found weakness: UpgradeGate returned UNDECIDED on a proven 7.1-point loss that the
-fixed-size and group-sequential tests failed in every order.
+fixed-size and group-sequential tests failed in every order. The changed gate fails it in 53% of orders, up from 31%.
 
 Not done: a multi-step agent workload, other model families, other GPUs, Docker (not needed for a small Python package).

@@ -76,14 +76,14 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.04624715693707354,
-    "pass_evidence": 0.07629698864705337,
-    "fail_evidence": 0.04458836042407392
+    "pass_evidence": 0.07951846935224383,
+    "fail_evidence": 0.03558084828821867
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.025,
-     "FAIL": 0.02,
-     "UNDECIDED": 0.955,
+     "PASS": 0.012,
+     "FAIL": 0.01,
+     "UNDECIDED": 0.978,
      "median_items": 1319
     },
     "group_sequential": {
@@ -122,17 +122,17 @@
    "grades_changed": 0.01061410159211524,
    "gate": {
     "verdict": "PASS",
-    "items_used": 90,
+    "items_used": 84,
     "observed_loss": 0.0,
-    "pass_evidence": 20.587236060579396,
-    "fail_evidence": 0.21433447720970847
+    "pass_evidence": 20.754930809360374,
+    "fail_evidence": 0.13540136919369336
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 90
+     "median_items": 84
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -172,14 +172,14 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.050037907505686124,
-    "pass_evidence": 0.04899078498839495,
-    "fail_evidence": 0.057780620343078154
+    "pass_evidence": 0.043346904778813054,
+    "fail_evidence": 0.04376247576502477
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.026,
-     "FAIL": 0.026,
-     "UNDECIDED": 0.948,
+     "PASS": 0.014,
+     "FAIL": 0.016,
+     "UNDECIDED": 0.97,
      "median_items": 1319
     },
     "group_sequential": {
@@ -218,17 +218,17 @@
    "grades_changed": 0.39423805913570886,
    "gate": {
     "verdict": "FAIL",
-    "items_used": 31,
-    "observed_loss": 0.2903225806451613,
-    "pass_evidence": 0.09285432953029353,
-    "fail_evidence": 28.37032821550344
+    "items_used": 32,
+    "observed_loss": 0.3125,
+    "pass_evidence": 0.1418152066603711,
+    "fail_evidence": 25.715866797938073
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 0.0,
      "FAIL": 1.0,
      "UNDECIDED": 0.0,
-     "median_items": 20
+     "median_items": 23
     },
     "group_sequential": {
      "PASS": 0.0,
@@ -266,17 +266,17 @@
    "grades_changed": 0.052312357846853674,
    "gate": {
     "verdict": "PASS",
-    "items_used": 142,
-    "observed_loss": -0.014084507042253521,
-    "pass_evidence": 26.819429800750296,
-    "fail_evidence": 0.08630371671339518
+    "items_used": 149,
+    "observed_loss": -0.013422818791946308,
+    "pass_evidence": 20.2793192500466,
+    "fail_evidence": 0.06160774094440419
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 195
+     "median_items": 221
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -316,14 +316,14 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.037149355572403335,
-    "pass_evidence": 0.22734209430196847,
-    "fail_evidence": 0.02211429096814916
+    "pass_evidence": 0.39557593773953603,
+    "fail_evidence": 0.012554712655734272
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.068,
-     "FAIL": 0.012,
-     "UNDECIDED": 0.92,
+     "PASS": 0.048,
+     "FAIL": 0.005,
+     "UNDECIDED": 0.947,
      "median_items": 1319
     },
     "group_sequential": {
@@ -364,14 +364,14 @@
     "verdict": "UNDECIDED",
     "items_used": 1319,
     "observed_loss": 0.04094010614101592,
-    "pass_evidence": 0.13587196676594665,
-    "fail_evidence": 0.029032926802948018
+    "pass_evidence": 0.20360572134526042,
+    "fail_evidence": 0.01918585384374016
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.032,
-     "FAIL": 0.022,
-     "UNDECIDED": 0.946,
+     "PASS": 0.02,
+     "FAIL": 0.011,
+     "UNDECIDED": 0.969,
      "median_items": 1319
     },
     "group_sequential": {
@@ -410,17 +410,17 @@
    "grades_changed": 0.037333333333333336,
    "gate": {
     "verdict": "PASS",
-    "items_used": 291,
-    "observed_loss": 0.010309278350515464,
-    "pass_evidence": 20.34274101044399,
-    "fail_evidence": 0.06406703607797855
+    "items_used": 294,
+    "observed_loss": 0.01020408163265306,
+    "pass_evidence": 20.333021570574928,
+    "fail_evidence": 0.03920759220347021
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 355
+     "median_items": 378
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -458,17 +458,17 @@
    "grades_changed": 0.0006666666666666666,
    "gate": {
     "verdict": "PASS",
-    "items_used": 90,
+    "items_used": 85,
     "observed_loss": 0.0,
-    "pass_evidence": 20.587236060579396,
-    "fail_evidence": 0.21433447720970847
+    "pass_evidence": 20.182529455876054,
+    "fail_evidence": 0.13509342592152732
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 90
+     "median_items": 85
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -508,14 +508,14 @@
     "verdict": "UNDECIDED",
     "items_used": 1500,
     "observed_loss": 0.043333333333333335,
-    "pass_evidence": 0.16752361395073034,
-    "fail_evidence": 0.0393397965233007
+    "pass_evidence": 0.1856507393557594,
+    "fail_evidence": 0.022870062669824665
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.039,
-     "FAIL": 0.013,
-     "UNDECIDED": 0.948,
+     "PASS": 0.026,
+     "FAIL": 0.007,
+     "UNDECIDED": 0.967,
      "median_items": 1500
     },
     "group_sequential": {
@@ -554,17 +554,17 @@
    "grades_changed": 0.0,
    "gate": {
     "verdict": "PASS",
-    "items_used": 90,
+    "items_used": 85,
     "observed_loss": 0.0,
-    "pass_evidence": 20.587236060579396,
-    "fail_evidence": 0.21433447720970847
+    "pass_evidence": 20.182529455876054,
+    "fail_evidence": 0.13509342592152732
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 90
+     "median_items": 85
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -602,17 +602,17 @@
    "grades_changed": 0.009333333333333334,
    "gate": {
     "verdict": "PASS",
-    "items_used": 61,
-    "observed_loss": -0.03278688524590164,
-    "pass_evidence": 20.363979567365103,
-    "fail_evidence": 0.1712396166811856
+    "items_used": 75,
+    "observed_loss": -0.02666666666666667,
+    "pass_evidence": 20.357497958426745,
+    "fail_evidence": 0.14847021895844428
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 90
+     "median_items": 85
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -650,17 +650,17 @@
    "grades_changed": 0.19333333333333333,
    "gate": {
     "verdict": "FAIL",
-    "items_used": 826,
-    "observed_loss": 0.09564164648910412,
-    "pass_evidence": 0.0061855582896285614,
-    "fail_evidence": 20.04660206356063
+    "items_used": 737,
+    "observed_loss": 0.09633649932157395,
+    "pass_evidence": 0.004377131334953995,
+    "fail_evidence": 20.813463530477843
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.005,
-     "FAIL": 0.995,
+     "PASS": 0.002,
+     "FAIL": 0.998,
      "UNDECIDED": 0.0,
-     "median_items": 782
+     "median_items": 739
     },
     "group_sequential": {
      "PASS": 0.0,
@@ -698,17 +698,17 @@
    "grades_changed": 0.036,
    "gate": {
     "verdict": "PASS",
-    "items_used": 291,
-    "observed_loss": 0.010309278350515464,
-    "pass_evidence": 20.34274101044399,
-    "fail_evidence": 0.06406703607797855
+    "items_used": 294,
+    "observed_loss": 0.01020408163265306,
+    "pass_evidence": 20.333021570574928,
+    "fail_evidence": 0.03920759220347021
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 352
+     "median_items": 378
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -748,14 +748,14 @@
     "verdict": "UNDECIDED",
     "items_used": 1500,
     "observed_loss": 0.06466666666666666,
-    "pass_evidence": 0.01281644821308321,
-    "fail_evidence": 0.3811092261824982
+    "pass_evidence": 0.0066129341733528624,
+    "fail_evidence": 0.6774923951125471
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.012,
-     "FAIL": 0.089,
-     "UNDECIDED": 0.899,
+     "PASS": 0.009,
+     "FAIL": 0.082,
+     "UNDECIDED": 0.909,
      "median_items": 1500
     },
     "group_sequential": {
@@ -794,17 +794,17 @@
    "grades_changed": 0.006,
    "gate": {
     "verdict": "PASS",
-    "items_used": 90,
+    "items_used": 85,
     "observed_loss": 0.0,
-    "pass_evidence": 20.587236060579396,
-    "fail_evidence": 0.21433447720970847
+    "pass_evidence": 20.182529455876054,
+    "fail_evidence": 0.13509342592152732
    },
    "over_orders": {
     "upgradegate": {
      "PASS": 1.0,
      "FAIL": 0.0,
      "UNDECIDED": 0.0,
-     "median_items": 90
+     "median_items": 85
     },
     "group_sequential": {
      "PASS": 1.0,
@@ -844,15 +844,15 @@
     "verdict": "UNDECIDED",
     "items_used": 1500,
     "observed_loss": 0.07066666666666667,
-    "pass_evidence": 0.008820671772287856,
-    "fail_evidence": 3.7165400248638494
+    "pass_evidence": 0.004418573964009785,
+    "fail_evidence": 10.549321490289357
    },
    "over_orders": {
     "upgradegate": {
-     "PASS": 0.003,
-     "FAIL": 0.312,
-     "UNDECIDED": 0.685,
-     "median_items": 1500
+     "PASS": 0.002,
+     "FAIL": 0.53,
+     "UNDECIDED": 0.468,
+     "median_items": 1429
     },
     "group_sequential": {
      "PASS": 0.0,

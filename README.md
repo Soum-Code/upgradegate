@@ -31,10 +31,10 @@ Other changes, tested on the 1.5B model only:
 
 | Change | GSM8K: points (95% interval) | GSM8K verdict | SQuAD: points (95% interval) | SQuAD verdict |
 |---|---:|---|---:|---|
-| Chat template missing | -3.7 (-5.9 to -1.5) | UNDECIDED | -9.0 (-11.2 to -6.8) | FAIL after 826 |
-| GSM8K answers cut at 200 tokens | -38.7 (-41.4 to -36.0) | FAIL after 31 | 0.0 (unchanged) | PASS after 90 |
-| Transformers, default settings | -4.6 (-6.9 to -2.3) | UNDECIDED | -2.1 (-3.1 to -1.2) | PASS after 291 |
-| Transformers, repetition penalty off | -0.2 (-0.6 to +0.2) | PASS after 90 | 0.0 (0.0 to +0.1) | PASS after 90 |
+| Chat template missing | -3.7 (-5.9 to -1.5) | UNDECIDED | -9.0 (-11.2 to -6.8) | FAIL after 737 |
+| GSM8K answers cut at 200 tokens | -38.7 (-41.4 to -36.0) | FAIL after 32 | 0.0 (unchanged) | PASS after 85 |
+| Transformers, default settings | -4.6 (-6.9 to -2.3) | UNDECIDED | -2.1 (-3.1 to -1.2) | PASS after 294 |
+| Transformers, repetition penalty off | -0.2 (-0.6 to +0.2) | PASS after 84 | 0.0 (0.0 to +0.1) | PASS after 85 |
 
 **A hidden default explained the engine gap.** Moving from my vLLM script to Transformers cost 4.6 points on GSM8K. The model's
 published settings include `repetition_penalty: 1.1`. Transformers applies it by default; my vLLM script set its own sampling
@@ -65,25 +65,27 @@ and [benchmark-7b.md](results/benchmark-7b.md) (7B). The grades behind them are 
 
 Sometimes. This table is a simulation with 4,000 repeats and up to 1,300 questions, where 12% of grades differ.
 
-| Method | Wrongly passes a change that is exactly at the limit | Passes a harmless change | Median questions, harmless change |
-|---|---:|---:|---:|
-| UpgradeGate | 3.3% | 98.9% | 292 |
-| Group-sequential test, 5 looks | 5.6% | 100.0% | 520 |
-| Fixed-size paired test | 5.4% | 100.0% | 1,300 |
-| Ordinary test, checked repeatedly | 30.1% | 99.1% | 80 |
-| Compare the two averages | 47.3% | 100.0% | 1,300 |
+| Method | Wrongly passes a change that is exactly at the limit | Passes a harmless change | Median questions, harmless change | Catches an 8-point loss |
+|---|---:|---:|---:|---:|
+| UpgradeGate | 3.2% | 99.6% | 326 | 84.4% |
+| Group-sequential test, 5 looks | 5.6% | 100.0% | 520 | 94.6% |
+| Fixed-size paired test | 5.3% | 100.0% | 1,300 | 95.2% |
+| Ordinary test, checked repeatedly | 30.1% | 99.1% | 80 | 93.4% |
+| Compare the two averages | 47.3% | 100.0% | 1,300 | 100.0% |
 
 - **UpgradeGate wins** when you want to stop early: on the real PASS and FAIL results it usually needed fewer questions than the
-  group-sequential test. You can also check it after every question without raising the error rate.
-- **Simpler tests win** when you will grade every question anyway. With 20% of grades differing, UpgradeGate passed 89% of
+  group-sequential test. You can also check it after every question without raising the error rate, as long as
+  you fix the number of questions first.
+- **Simpler tests win** when you will grade every question anyway. With 20% of grades differing, UpgradeGate passed 95% of
   harmless changes and the group-sequential test passed 99%.
-- **UpgradeGate missed a real failure that simpler tests caught.** The penalty cost the 1.5B model 7.1 points on tool calls (95%
+- **UpgradeGate is weaker at proving a loss just past the limit.** The penalty cost the 1.5B model 7.1 points on tool calls (95%
   interval 5.4 to 8.8). The fixed-size and group-sequential tests returned FAIL in all 1,000 question orders. UpgradeGate
-  returned FAIL in 31% and UNDECIDED in 69%. It still blocks the release, but it does not tell you the loss is proven.
-- **Its verdict depends more on question order.** Across the real comparisons it gave its reported verdict in 69-100% of orders;
+  returned FAIL in 53% and UNDECIDED in 47%, including the order fixed in advance. It still blocks the release, but it does not
+  tell you the loss is proven. This is after [a fix](docs/protocol.md#change-to-the-gate-after-both-rounds) that raised it from 31%.
+- **Its verdict depends more on question order.** Across the real comparisons it gave its reported verdict in 47-100% of orders;
   the fixed-size test gave its usual verdict in 98-100%.
 - **Noise shared by a whole run breaks the guarantee** for every method. If each run's accuracy shifts randomly by about
-  2 points, UpgradeGate wrongly passes 15.3% of the time with one run, 5.8% with five restarts and 5.0% with ten. Record several
+  2 points, UpgradeGate wrongly passes 16.2% of the time with one run, 6.8% with five restarts and 4.5% with ten. Record several
   restarts; the tool spreads the questions across them.
 
 ## Use it
@@ -94,9 +96,9 @@ upgradegate gate --baseline data/vllm-fp16__gsm8k__*.jsonl --candidate data/vllm
 ```
 
 ```
-PASS after 142 of 1319 items
-observed accuracy loss -1.4%, allowed 5.0%
-evidence needed 20: pass 26.8, fail 0.0863
+PASS after 149 of 1319 items
+observed accuracy loss -1.3%, allowed 5.0%
+evidence needed 20: pass 20.3, fail 0.0616
 ```
 
 Each file is one run, with one line per question: `{"id": "q1", "correct": true}`. Scores between 0 and 1 also work for `gate`.
@@ -112,14 +114,15 @@ The baseline and the candidate must cover the same questions.
 - `upgradegate noise run1.jsonl run2.jsonl` measures how much an unchanged setup disagrees with itself.
 - `upgradegate plan --margin 0.05 --disagreement 0.12` estimates how many questions a fixed-size test needs.
 
-Choose the margin, error rate and seed before you see the candidate's results. Trying several seeds and keeping the best verdict
+Choose the margin, error rate, seed and number of questions before you see the candidate's results. Trying several seeds and keeping the best verdict
 removes the guarantee.
 
 ## How it works
 
 For each question, the loss is the baseline score minus the candidate score. UpgradeGate places two running bets: one wins if the
 loss is below the margin, the other if it is above. A bet that should not win has at most a 5% chance of ever growing 20-fold
-(Ville's inequality), so reaching 20 is the evidence needed to stop. The code is in
+(Ville's inequality), so reaching 20 is the evidence needed to stop. Half of each stake is spread over 19 bet sizes, which
+settles clear cases early; the other half is sized for the planned number of questions, which helps with close ones. The code is in
 [gate.py](src/upgradegate/gate.py).
 
 ## Closest existing work

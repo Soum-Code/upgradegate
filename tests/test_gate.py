@@ -13,9 +13,21 @@ def paired(rng, n, drop, disagreement):
 
 
 def test_wealth_matches_direct_products():
-    payoff = np.array([0.05, -0.95, 0.05, 1.05])
-    direct = [np.mean([np.prod(1 + b / 0.95 * payoff[: t + 1]) for b in BETS]) for t in range(4)]
-    np.testing.assert_allclose(wealth(payoff, 0.95), direct)
+    payoff, largest = np.array([0.05, -0.95, 0.05, 1.05]), 0.95
+    grid, sized, expected = np.ones(len(BETS)), 1.0, []
+    for t, x in enumerate(payoff):
+        past = payoff[:t]
+        variance = ((past**2).sum() + 0.25) / (t + 1) - (past.sum() / (t + 1)) ** 2
+        grid = grid * (1 + BETS / largest * x)
+        sized *= 1 + min(np.sqrt(2 * np.log(20) / (4 * variance)), 0.95 / largest) * x
+        expected.append((grid.mean() + sized) / 2)
+    np.testing.assert_allclose(wealth(payoff, largest, 0.05), expected)
+
+
+def test_loss_just_past_the_margin_is_usually_found():
+    # the grid alone finds about 78% of these
+    rng = np.random.default_rng(4)
+    assert sum(decide(*paired(rng, 1300, 0.08, 0.12), margin=0.05).verdict == "FAIL" for _ in range(1000)) >= 810
 
 
 def test_wrong_decisions_stay_within_alpha_at_the_margin():
@@ -38,7 +50,7 @@ def test_too_few_items_is_undecided():
 
 def test_long_streams_do_not_overflow():
     result = decide(np.ones(200_000), np.zeros(200_000), margin=0.05)
-    assert result.verdict == "FAIL" and np.isfinite(wealth(np.full(200_000, 0.95), 0.95)).all()
+    assert result.verdict == "FAIL" and np.isfinite(wealth(np.full(200_000, 0.95), 0.95, 0.05)).all()
 
 
 @pytest.mark.parametrize(
