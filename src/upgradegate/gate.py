@@ -139,26 +139,35 @@ def rerun_noise(runs: np.ndarray) -> Noise:
     return Noise(k, n, flip_rate, float(np.ptp(totals) / n), float(stats.chi2.sf(q, k - 1)))
 
 
-def items_needed(margin: float, disagreement: float, alpha: float = 0.05, power: float = 0.8) -> int:
-    """Roughly how many items let the gate pass a harmless change that alters `disagreement` of the grades.
+def verdict_rate(verdict: str, items: int, loss: float, margin: float, disagreement: float, alpha: float) -> float:
+    """Simulated chance of a verdict when the true loss is `loss` and `disagreement` of the grades change."""
+    rng = np.random.default_rng(0)
+    hits = 0
+    for _ in range(500):
+        u = rng.random(items)
+        worse, better = u < (disagreement + loss) / 2, u > 1 - (disagreement - loss) / 2
+        hits += decide(worse, better, margin, alpha).verdict == verdict
+    return hits / 500
 
-    Simulated, so expect an error of about 5%.
+
+def items_needed(
+    margin: float, disagreement: float, alpha: float = 0.05, power: float = 0.8, expected_loss: float = 0.0
+) -> int:
+    """Roughly how many items let the gate pass a change whose true loss is expected_loss.
+
+    Simulated, so expect an error of up to about 10%.
     """
     if not (0 < margin < 1 and 0 < disagreement <= 1 and 0 < alpha < 1 and 0 < power < 1):
         raise ValueError("margin, disagreement, alpha and power must be between 0 and 1")
+    if not (0 <= expected_loss < margin and expected_loss <= disagreement):
+        raise ValueError("expected loss must be at least 0, below the margin and at most the disagreement")
 
     def enough(n: int) -> bool:
-        rng = np.random.default_rng(0)
-        passed = 0
-        for _ in range(500):
-            u = rng.random(n)
-            better, worse = u < disagreement / 2, u > 1 - disagreement / 2
-            passed += decide(worse, better, margin, alpha).verdict == "PASS"
-        return passed >= 500 * power
+        return verdict_rate("PASS", n, expected_loss, margin, disagreement, alpha) >= power
 
     # a fixed-size test needs fewer items than the gate, so start there
     z = stats.norm.ppf(1 - alpha) + stats.norm.ppf(power)
-    low = high = max(1, int(z**2 * disagreement / margin**2))
+    low = high = max(1, int(z**2 * (disagreement - expected_loss**2) / (margin - expected_loss) ** 2))
     while not enough(high):
         low, high = high, 2 * high
     while high - low > max(1, high // 50):

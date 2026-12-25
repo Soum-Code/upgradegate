@@ -59,6 +59,6 @@ every answer is already graded. Known and not fixed: answer texts are not in the
 
 Second independent review (same day, new agents). Fixed: no range for the true loss; rival tests in the comparison used a cruder
 formula than the gate; ten or more runs were read in the wrong order; no warning against extending after UNDECIDED; two GPU figures.
-Known and not fixed: `plan` assumes zero true loss; the code for the design comparisons is not in the repository.
+Fixed later: `plan` takes the expected loss and shows what its count can settle. Known and not fixed: the code for the design comparisons is not in the repository.
 
 Not done: a multi-step agent workload, other model families, other GPUs, Docker (not needed for a small Python package).

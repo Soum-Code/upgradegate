@@ -123,9 +123,22 @@ The candidate may only contain questions that the baseline has.
 | 3 | bad input or options |
 
 - `upgradegate noise run1.jsonl run2.jsonl` measures how much an unchanged setup disagrees with itself.
-- `upgradegate plan --margin 0.05 --disagreement 0.12` estimates how many questions UpgradeGate needs to pass a harmless change
-  80% of the time. A change with a small real loss needs more: at that size a 2-point loss passes only about 40% of the time. It
-  simulates the gate, which takes several seconds.
+- `upgradegate plan --margin 0.05 --disagreement 0.12 --expected-loss 0.02` estimates how many questions UpgradeGate needs to pass
+  a change that really loses 2 points, 80% of the time. The count can be off by about 10%. It simulates the gate, so allow up to a
+  minute.
+
+```
+about 1064 questions
+true loss   PASS   FAIL
+     0.0%    99%     0%
+     2.0%    81%     0%
+     2.5%    65%     0%
+     7.5%     0%    67%
+    10.0%     0%   100%
+```
+
+The table shows what that many questions can and cannot settle. Without `--expected-loss`, `plan` assumes no loss at all and
+suggests about 392 questions, which would pass a 2.5-point loss only 25% of the time. If you expect any loss, say so.
 
 ### Stop a candidate run early
 

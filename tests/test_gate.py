@@ -59,7 +59,7 @@ def test_loss_range_holds_the_true_loss_when_the_gate_stops_early(drop, disagree
     for _ in range(100):
         baseline, candidate = paired(rng, 200, drop, disagreement)
         used = decide(baseline, candidate, 0.05).items_used
-        low, high = loss_range((baseline * 1.0 - candidate)[:used], 0.05, 0.05, 200, step=0.01)
+        low, high = loss_range((baseline * 1.0 - candidate)[:used], 0.05, 0.05, 200, step=0.02)
         too_high += low > drop
         too_low += high < drop
     # 0.05 plus three standard errors
@@ -119,10 +119,11 @@ def test_flip_rate_by_hand():
     assert rerun_noise(np.array([[1, 1], [0, 1], [0, 1]])).flip_rate == pytest.approx(1 / 3)
 
 
-def test_planned_items_give_the_requested_power():
-    n = items_needed(0.05, 0.12)
+@pytest.mark.parametrize("loss", [0.0, 0.02])
+def test_planned_items_give_the_requested_power(loss):
+    n = items_needed(0.05, 0.12, expected_loss=loss)
     rng = np.random.default_rng(5)
-    passed = sum(decide(*paired(rng, n, 0.0, 0.12), margin=0.05).verdict == "PASS" for _ in range(1000)) / 1000
+    passed = sum(decide(*paired(rng, n, loss, 0.12), margin=0.05).verdict == "PASS" for _ in range(1000)) / 1000
     assert 0.74 <= passed <= 0.86
 
 

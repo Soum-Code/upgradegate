@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from upgradegate.gate import decide, items_needed, loss_range, rerun_noise
+from upgradegate.gate import decide, items_needed, loss_range, rerun_noise, verdict_rate
 
 EXIT = {"PASS": 0, "FAIL": 1, "UNDECIDED": 2}
 BAD_INPUT = 3
@@ -106,7 +106,13 @@ def noise(args: argparse.Namespace) -> int:
 
 
 def plan(args: argparse.Namespace) -> int:
-    print(items_needed(args.margin, args.disagreement, args.alpha, args.power))
+    items = items_needed(args.margin, args.disagreement, args.alpha, args.power, args.expected_loss)
+    print(f"about {items} questions")
+    print("true loss   PASS   FAIL")
+    for loss in sorted({0, args.expected_loss, args.margin / 2, 1.5 * args.margin, 2 * args.margin}):
+        # a loss cannot be larger than the share of changed grades
+        setting = (items, loss, args.margin, min(max(args.disagreement, loss), 1), args.alpha)
+        print(f"{loss:9.1%} {verdict_rate('PASS', *setting):6.0%} {verdict_rate('FAIL', *setting):6.0%}")
     return 0
 
 
@@ -130,10 +136,11 @@ def main(argv: list[str] | None = None) -> int:
     p = commands.add_parser("noise", help="compare reruns of one unchanged setup")
     p.add_argument("runs", type=Path, nargs="+")
     p.set_defaults(run=noise)
-    p = commands.add_parser("plan", help="roughly how many items the gate needs to pass a harmless change")
+    p = commands.add_parser("plan", help="roughly how many items the gate needs to pass an acceptable change")
     p.add_argument("--margin", type=float, required=True)
     p.add_argument("--disagreement", type=float, required=True, help="share of items graded differently")
     p.add_argument("--alpha", type=float, default=0.05)
+    p.add_argument("--expected-loss", type=float, default=0.0, help="true loss that should still pass, e.g. 0.02")
     p.add_argument("--power", type=float, default=0.8)
     p.set_defaults(run=plan)
     try:
