@@ -150,7 +150,7 @@ smaller than the share of questions, as expected, but I did not expect three of 
 
 # Fourth round: a multi-step agent
 
-**Status:** not run yet; waiting for GPU quota.
+**Status:** run on 26 December 2026; results at the end of this section.
 
 Written on 25 December 2026, before the run. All earlier tasks need one reply. Here a small error in one reply can spoil the next.
 
@@ -180,3 +180,7 @@ analysis and reporting rules.
 | vllm-penalty (1.05) | a loss, because the penalty discourages copying names from the pages; verdict unknown |
 
 Also reported: accuracy by number of searches, because a model may know an answer or guess it without looking it up.
+
+**Results.** All three expectations held. The 8-bit version passed with no loss. The 4-bit version lost 2.3 points and passed, against no
+loss on single-turn tool calls. The 1.05 penalty lost 1.4 points and passed. The baseline scored 54.8% and searched about twice per
+question, inside the rule set above. See [the numbers](results.md#a-multi-step-agent).

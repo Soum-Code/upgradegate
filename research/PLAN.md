@@ -66,7 +66,7 @@ passed; related questions raise wrong passes and nothing said so; the 7B results
 
 Done on 26 December 2026: live early stopping (`scripts/jobs/live.json`, grades in `data/live/`).
 
-In progress: the multi-step agent round (`agent-7b-16bit`, then `agent-7b-quantised`). The 1.5B model proved too weak for the agent task in a laptop pilot.
+Also done that day: the multi-step agent round (`agent-7b-16bit`, `agent-7b-quantised`), with all expectations held. No GPU work is left. The 1.5B model proved too weak for the agent task in a laptop pilot.
 
 Fourth check (same day, new agents, on the agent task and simulations). Fixed: search often missed a page asked for by title; a guess
 in the same reply as a search ended the conversation; a crash of the gate could be read as FAIL; missing simulation code is now

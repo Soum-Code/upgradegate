@@ -10,6 +10,8 @@ baseline is always vLLM with 16-bit weights. Tasks: GSM8K (maths, 1,319 question
 tool calls (1,500 single-turn questions from the
 [Berkeley Function Calling Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html)).
 
+The 7B model was also tested on a [multi-step agent task](#a-multi-step-agent), which is not in this table.
+
 **4-bit weights cost the 7B model less than 5 points on every task; on the 1.5B model that could not be shown.**
 
 Each cell is the change in points and the verdict.
@@ -33,13 +35,42 @@ choose a tighter one for real use. A PASS does not mean no loss: the penalty on 
 At tighter limits the two 7B formats differ. These are the ranges `gate` prints for the true loss, in points. A limit chosen after
 seeing the results is a description, not a release decision.
 
-| 7B change | GSM8K | SQuAD | Tool calls | Would pass a 1-point limit | Would pass a 2-point limit |
-|---|---:|---:|---:|---|---|
-| 8-bit weights | -1.6 to 0.0 | -0.6 to +0.2 | -0.8 to +0.2 | all three | all three |
-| 4-bit weights | -0.4 to +2.2 | -0.4 to +1.8 | -1.6 to +1.4 | none | SQuAD and tool calls |
+| 7B change | GSM8K | SQuAD | Tool calls | Agent | Would pass a 1-point limit | Would pass a 2-point limit |
+|---|---:|---:|---:|---:|---|---|
+| 8-bit weights | -1.6 to 0.0 | -0.6 to +0.2 | -0.8 to +0.2 | -0.8 to +1.0 | all four | all four |
+| 4-bit weights | -0.4 to +2.2 | -0.4 to +1.8 | -1.6 to +1.4 | +0.2 to +4.4 | none | SQuAD and tool calls |
 
 The two models ship different penalties, so the penalty row in the first table does not separate model size from penalty strength.
 The live run below does: at the 7B model's strength of 1.05, the 1.5B model lost only 1.2 points on tool calls and 0.7 on GSM8K.
+
+## A multi-step agent
+
+The 7B model answered 1,500 HotpotQA questions with one search tool over ten Wikipedia pages per question, in at most eight replies.
+Each setup ran five times. The 16-bit baseline got 54.8% right.
+
+| Change | Points (95% interval) | Verdict | Would pass a 2-point limit |
+|---|---:|---|---|
+| 8-bit weights | +0.1 (-0.6 to +0.8) | PASS after 284 | yes |
+| 4-bit weights | -2.3 (-4.1 to -0.3) | PASS after 853 | no, UNDECIDED |
+| Repetition penalty 1.05 | -1.4 (-2.7 to -0.1) | PASS after 1,002 | no, UNDECIDED |
+
+- **The 4-bit and penalty losses are probably real, but their size is uncertain.** Both intervals only just exclude zero. On the three
+  single-reply tasks the intervals for the same two changes include zero. A test on one-reply questions alone would not have shown
+  these losses.
+- **4-bit weights changed many answers both ways.** In the first run they broke 131 right answers and fixed 97 wrong ones. The 8-bit
+  version broke 15 and fixed 19. Restarting the unchanged baseline broke 2 and fixed 2.
+- **Every setup searched about twice per question,** so searching less does not explain the losses.
+
+Share of conversations and share answered correctly, by number of searches (all five runs):
+
+| Searches | 16-bit | 8-bit | 4-bit | Penalty 1.05 |
+|---|---:|---:|---:|---:|
+| 1 | 21%, 59% right | 22%, 59% right | 21%, 58% right | 21%, 59% right |
+| 2 | 68%, 56% right | 68%, 57% right | 69%, 53% right | 68%, 55% right |
+| 3 or more | 11%, 36% right | 11%, 32% right | 10%, 41% right | 11%, 31% right |
+
+More searches go with fewer right answers, probably because harder questions need more. The model searched at least once every time,
+but after a single search it may partly be guessing, since each question was written to need two pages.
 
 ## Other changes
 
@@ -63,16 +94,16 @@ nothing else changed, gave the same losses: 4.6 points on GSM8K and 2.1 on SQuAD
 fixed 39. In 87 of the 146, the model called the right functions but left out an argument.
 
 **Half the GPUs was enough for the 7B model.** The 16-bit version needs two T4s; the 8-bit and 4-bit versions fit on one and
-passed all three tasks. On that one GPU, the 4-bit version took 1.8 times as long for the same questions and the 8-bit version
+passed all four tasks. On that one GPU, on the three single-reply tasks, the 4-bit version took 1.8 times as long for the same questions and the 8-bit version
 2.4 times. So per GPU-hour, 4-bit did about 13% more work than 16-bit and 8-bit did about 17% less. These are rough batch
-timings, with two quantised runs sharing a machine.
+timings, with two quantised runs sharing a machine. On the agent task the 4-bit version took 1.7 times as long and the 8-bit version 2.0 times.
 
 **Rerun noise was small here.** Five vLLM restarts with different request orders changed 9% of the 1.5B model's GSM8K answer
 texts (first two runs) but only 0.8% of grades. On the 7B model 0.4% of GSM8K grades changed. SQuAD grades never changed and
-tool-call grades changed less than 0.1%. The noisiest setup, 1.5B with 4-bit weights, changed 3.1% of GSM8K grades.
+tool-call grades changed less than 0.1%. On the agent task 0.4% of grades changed. The noisiest setup, 1.5B with 4-bit weights, changed 3.1% of GSM8K grades.
 [Other work](https://arxiv.org/abs/2612.01085) reports about 4-5% on different models and hardware, so measure your own setup.
 
-**UNDECIDED is common near the limit.** Six of the 26 comparisons ended UNDECIDED, all on the 1.5B model, with losses between
+**UNDECIDED is common near the limit.** Six of the 29 comparisons ended UNDECIDED, all on the 1.5B model, with losses between
 3.7 and 6.5 points. UNDECIDED means "not shown to be safe": do not release on it. The tool
 still says what was learned: for 4-bit weights on tool calls it reports a true loss between 4.2 and 8.8 points.
 
@@ -125,7 +156,7 @@ Sometimes. This table is a simulation with 4,000 repeats and up to 1,300 questio
   losses; the early-stopping one caught about as many and needed fewer questions at 12% and 20% of grades differing.
 - **A fixed-size test is somewhat better at close calls** if you will grade every question anyway: it caught 94% of 8-point losses
   against 90%, and 77% against 68% when 20% of grades differ. That is the price of being allowed to stop early.
-- **On the real data they agree.** The fixed-size test gives the same verdict in all 26 comparisons. Over 1,000 question orders,
+- **On the real data they agree.** The fixed-size test gives the same verdict in all 29 comparisons. Over 1,000 question orders,
   UpgradeGate gave its reported verdict in 96-100% of them and the fixed-size test in 99.8-100%.
 - **Correction:** an earlier version of this table gave the rival tests a cruder formula than UpgradeGate's own, which made their
   wrong-pass rates look worse (up to 8.2%). With the same formula the highest is 5.3%.
@@ -144,6 +175,8 @@ Sometimes. This table is a simulation with 4,000 repeats and up to 1,300 questio
 
 ## Limits of these measurements
 
+- The agent task uses my own grading rule, not HotpotQA's score, and searches ten given pages rather than all of Wikipedia. One of its
+  1,500 questions has an official answer made only of punctuation, so a reply without an answer counts as right.
 - The 8-bit and 4-bit results are for two specific published checkpoints, not for those formats in general.
 - The tool-call grader is a simplified version of the official one, so its scores are not leaderboard scores. Tool calls are
   single-turn.

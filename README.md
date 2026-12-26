@@ -11,10 +11,10 @@ limit passes at most about 5% of the time.
 
 ![Chart of the accuracy change in points, with 95% intervals, against a 5-point loss limit, on GSM8K, SQuAD and tool calls. The 7B model passes all nine comparisons, with changes between -0.7 and +0.6. The 1.5B model passes all three tasks with 8-bit weights, is undecided on all three with 4-bit weights (-5.1, -4.3, -6.5), and with the repetition penalty is undecided on GSM8K (-4.6), passes SQuAD (-2.1) and fails tool calls (-7.1).](results/changes.svg)
 
-I tested two Qwen2.5 models on maths, reading and tool calls, on free Kaggle GPUs, allowing a loss of 5 points:
+I tested two Qwen2.5 models on maths, reading, tool calls and a small agent task, on free Kaggle GPUs, allowing a loss of 5 points:
 
-- **4-bit weights passed on the 7B model but not on the 1.5B model.** The 7B model passed all three tasks. The 1.5B model lost 4 to 7
-  points and ended UNDECIDED on all three.
+- **4-bit weights passed on the 7B model but not on the 1.5B model.** The 7B model passed all three tasks in the chart. The 1.5B
+  model lost 4 to 7 points and ended UNDECIDED on all three.
 - **8-bit weights passed everywhere.** On the 7B model they would also have passed a limit of 1 point (checked afterwards).
 - **A hidden default looked like an engine problem.** Moving from vLLM to Transformers cost the 1.5B model 4.6 points on maths. The
   cause was a repetition penalty in the model's published settings, which only Transformers applied. With it off, the engines
@@ -24,8 +24,11 @@ I tested two Qwen2.5 models on maths, reading and tool calls, on free Kaggle GPU
 - **Stopping early worked on a live GPU, but did not always save time.** All six runs reached the same verdict as
   answering every question, with 48% fewer questions and 32% less time in total. Three of them took longer, because small batches use
   the GPU less well.
+- **A multi-step agent showed small losses that single-reply tests did not.** On 1,500 questions that need
+  a search tool, the 7B model lost 2.3 points with 4-bit weights and 1.4 with its own repetition penalty. On the other three tasks neither showed a clear loss. Both still
+  pass a 5-point limit; neither would pass 2 points. The 8-bit version showed no loss.
 
-All 26 comparisons, with intervals and rerun noise, are in [the detailed results](docs/results.md).
+All 29 comparisons, with intervals and rerun noise, are in [the detailed results](docs/results.md).
 
 ## Quick start
 
@@ -84,13 +87,13 @@ slightly more close calls. The method itself is not new. See [the comparison](do
 
 ## Limits
 
-- **Narrow evidence:** one model family at two sizes, one GPU type and three tasks. Test your own setup.
+- **Narrow evidence:** one model family at two sizes, one GPU type and four tasks, with the agent task on the 7B model only.
+  Test your own setup.
 - **Independent questions only.** Reworded copies of one question raise wrong passes to 13-17% in a simulation. Average them into one
   score.
 - **Shared run noise weakens the guarantee.** If a restart moves a whole run's accuracy by about 2 points, wrong passes reach 19% with
   one run and 8% with five. Record several restarts.
 - **Automatic grading needed.** The verdict covers questions like the ones you tested, not all production traffic.
-- **Not finished yet:** a multi-step agent test. Its [expectations were set in advance](docs/protocol.md#fourth-round-a-multi-step-agent).
 
 [More limits of the measurements](docs/results.md#limits-of-these-measurements).
 
