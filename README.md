@@ -21,6 +21,9 @@ I tested two Qwen2.5 models on maths, reading and tool calls, on free Kaggle GPU
   matched. The same penalty cost 7.1 points on tool calls.
 - **The quantised 7B model needed half the GPUs:** one T4 instead of two, but the same questions took 1.8 times as long with 4-bit
   weights and 2.4 times with 8-bit.
+- **Stopping early worked on a live GPU, but did not always save time.** All six runs reached the same verdict as
+  answering every question, with 48% fewer questions and 32% less time in total. Three of them took longer, because small batches use
+  the GPU less well.
 
 All 26 comparisons, with intervals and rerun noise, are in [the detailed results](docs/results.md).
 
@@ -87,8 +90,7 @@ slightly more close calls. The method itself is not new. See [the comparison](do
 - **Shared run noise weakens the guarantee.** If a restart moves a whole run's accuracy by about 2 points, wrong passes reach 19% with
   one run and 8% with five. Record several restarts.
 - **Automatic grading needed.** The verdict covers questions like the ones you tested, not all production traffic.
-- **Not run on a GPU yet:** stopping a live run early (so far only replayed from recorded answers) and a multi-step agent test. Both are
-  written, with [expectations set in advance](docs/protocol.md#third-round-stopping-early-on-a-live-gpu).
+- **Not finished yet:** a multi-step agent test. Its [expectations were set in advance](docs/protocol.md#fourth-round-a-multi-step-agent).
 
 [More limits of the measurements](docs/results.md#limits-of-these-measurements).
 

@@ -124,7 +124,7 @@ covered by `scripts/simulate.py`, `scripts/checks.py` and the tests.
 
 # Third round: stopping early on a live GPU
 
-**Status:** not run yet; waiting for GPU quota.
+**Status:** run on 26 December 2026; results at the end of this section.
 
 Written on 25 December 2026, before the run. Until now early stopping was only replayed from recorded answers.
 
@@ -142,6 +142,11 @@ in the same session, to compare the time and the verdict. One candidate run, mar
 
 Batches of 100 should use the GPU less well than one large batch, so I expect to save a smaller share of time than of questions. The
 last row also helps separate penalty strength from model size, because the 7B model was tested with 1.05.
+
+**Results.** All four expected verdicts held, and stopping early gave the same verdict as answering everything in all six. The 8-bit
+model needed 300 answers, not about 200. The 1.05 penalty passed both tasks with a smaller loss than 1.1. The share of time saved was
+smaller than the share of questions, as expected, but I did not expect three of the six runs to take longer. See
+[the numbers](results.md#stopping-early-on-a-live-gpu).
 
 # Fourth round: a multi-step agent
 

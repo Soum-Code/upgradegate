@@ -39,6 +39,7 @@ seeing the results is a description, not a release decision.
 | 4-bit weights | -0.4 to +2.2 | -0.4 to +1.8 | -1.6 to +1.4 | none | SQuAD and tool calls |
 
 The two models ship different penalties, so the penalty row in the first table does not separate model size from penalty strength.
+The live run below does: at the 7B model's strength of 1.05, the 1.5B model lost only 1.2 points on tool calls and 0.7 on GSM8K.
 
 ## Other changes
 
@@ -79,6 +80,30 @@ The rules and expected outcomes for each round were [written down](protocol.md) 
 The second round's expectations all held. I improved the gate twice after seeing the results; the second change turned one
 UNDECIDED into the FAIL above. The [protocol](protocol.md#changes-to-the-gate-after-both-rounds) shows what changed and why. Every comparison, with 95% intervals, is in [benchmark.md](../results/benchmark.md) (1.5B)
 and [benchmark-7b.md](../results/benchmark-7b.md) (7B). The grades behind them are in `data/`.
+
+## Stopping early on a live GPU
+
+Here the candidate answered 100 questions at a time on a T4, with a gate check after each batch, and stopped at PASS or FAIL. It then
+answered all questions in one go, for comparison. Each setup ran once, with a 5-point limit.
+
+| Change | Task | Verdict | Questions answered | Time when stopping early | Time for all questions |
+|---|---|---|---:|---:|---:|
+| 7B, 4-bit weights | tool calls | PASS | 500 of 1,500 | 374 s | 879 s |
+| 1.5B, 8-bit weights | GSM8K | PASS | 300 of 1,319 | 48 s | 155 s |
+| 1.5B, penalty 1.05 | tool calls | PASS | 300 of 1,500 | 77 s | 205 s |
+| 1.5B, penalty 1.05 | GSM8K | PASS | 1,000 of 1,319 | 168 s | 150 s |
+| 1.5B, chat template missing | SQuAD | FAIL | 900 of 1,500 | 47 s | 43 s |
+| 1.5B, penalty 1.1 | tool calls | FAIL | 1,500 of 1,500 | 397 s | 204 s |
+
+- **All six verdicts matched the full run.** Together the six runs needed 48% fewer questions and 32% less time.
+- **Stopping early only saved time when it stopped well before the end.** Three runs saved 58-69% of the time. The other three took
+  longer than answering everything at once, up to 95% longer. Batches of 100 took 1.3 to 1.9 times as long per question as one large
+  batch, and each gate check took about a second.
+- **A slightly weaker penalty did far less damage.** At 1.1 the 1.5B model lost 7.1 points on tool calls. At 1.05 it
+  lost 1.2, with a range of 0.0 to 2.4.
+
+The times include the gate checks but not loading the model (one to four minutes), which is the same either way. They are single
+measurements with two setups sharing a machine. The verdicts and grades are in `data/live/`.
 
 ## Is it better than a simpler test?
 

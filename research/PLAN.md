@@ -64,8 +64,9 @@ Fixed later: `plan` takes the expected loss and shows what its count can settle.
 Third independent review (same day, new agents). Fixed: the loss range ignored answers after the verdict; a setup compared with itself
 passed; related questions raise wrong passes and nothing said so; the 7B results were shown only at 5 points; a stale README line.
 
-In progress, both waiting for the weekly Kaggle GPU quota: live early stopping (`scripts/jobs/live.json`) and the multi-step agent
-round (`agent-7b-16bit` and `agent-7b-quantised`). The 1.5B model proved too weak for the agent task in a laptop pilot.
+Done on 26 December 2026: live early stopping (`scripts/jobs/live.json`, grades in `data/live/`).
+
+In progress: the multi-step agent round (`agent-7b-16bit`, then `agent-7b-quantised`). The 1.5B model proved too weak for the agent task in a laptop pilot.
 
 Fourth check (same day, new agents, on the agent task and simulations). Fixed: search often missed a page asked for by title; a guess
 in the same reply as a search ended the conversation; a crash of the gate could be read as FAIL; missing simulation code is now

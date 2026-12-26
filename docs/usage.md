@@ -63,6 +63,9 @@ counting order. Run `gate` on the unfinished candidate files as often as
 you like and stop at PASS or FAIL. Replaying five recorded runs in steps of 50, the 1.5B 8-bit model passed GSM8K after 200 of 1,319
 answers, and the missing chat template failed SQuAD after 850 of 1,500.
 
+Check less often if your GPU works best with large batches. On a live T4, batches of 100 saved time only when the run stopped well
+before the end ([measurements](results.md#stopping-early-on-a-live-gpu)).
+
 - Keep the baseline files, number of candidate runs, seed, margin and error rate the same at every check.
 - Do not shorten the baseline to match. With both files growing together and a check every 50 answers, wrong
   passes at the limit rose from about 3% to 25% in a simulation (`scripts/checks.py`).
