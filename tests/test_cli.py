@@ -131,3 +131,9 @@ def test_wildcards_are_expanded(run_file, tmp_path, capsys):
     run_file("r2.jsonl", [1, 1])
     assert main(["noise", str(tmp_path / "r*.jsonl")]) == 0
     assert capsys.readouterr().out.startswith("2 runs of 2 items")
+
+
+def test_brackets_in_a_file_name_do_not_select_another_file(run_file):
+    base, _ = run_file("base.jsonl", np.ones(400)), run_file("run1.jsonl", np.ones(400))
+    wrong = run_file("run[1].jsonl", np.zeros(400))
+    assert main(["gate", "--baseline", base, "--candidate", wrong, "--margin", "0.05"]) == 1

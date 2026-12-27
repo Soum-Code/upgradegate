@@ -229,7 +229,7 @@ def load_items(task: str, n: int) -> list[dict]:
         rows = load_dataset("parquet", data_files=path, split="train")
         items = agent_items(rows)
     elif task == "gsm8k":
-        rows = load_dataset("openai/gsm8k", "main", split="test")
+        rows = load_dataset("openai/gsm8k", "main", split="test", revision="740312add88f781978c0658806c59bc2815b9866")
         items = [
             {
                 "id": f"gsm8k-{i}",
@@ -239,7 +239,7 @@ def load_items(task: str, n: int) -> list[dict]:
             for i, r in enumerate(rows)
         ]
     else:
-        rows = load_dataset("rajpurkar/squad", split="validation")
+        rows = load_dataset("rajpurkar/squad", split="validation", revision="7b6d24c440a36b6815f21b70d25016731768db1f")
         items = [
             {
                 "id": f"squad-{i}",

@@ -18,8 +18,8 @@ BAD_INPUT = 3
 
 def expand(paths: list[Path]) -> list[Path]:
     """Resolve wildcards and put the run files in number order."""
-    # PowerShell passes wildcards through unexpanded
-    paths = [Path(match) for path in paths for match in sorted(glob(str(path))) or [path]]
+    # PowerShell passes wildcards through unexpanded; a file that exists is never a wildcard, even if named run[1].jsonl
+    paths = [Path(match) for path in paths for match in ([] if path.exists() else sorted(glob(str(path)))) or [path]]
     # r2 before r10, because `order` numbers the runs; the shell may already have sorted them the other way
     paths.sort(key=lambda path: [int(x) if x.isdecimal() else x for x in re.split(r"([0-9]+)", str(path))])
     if len({path.resolve() for path in paths}) != len(paths):

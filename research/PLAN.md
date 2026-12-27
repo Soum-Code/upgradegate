@@ -73,3 +73,7 @@ in the same reply as a search ended the conversation; a crash of the gate could 
 `scripts/checks.py`, which showed that extending after UNDECIDED is worse than documented (7.7%, not 5.5%).
 
 Not done: other model families, other GPUs, Docker (not needed for a small Python package).
+
+Fifth check (27 December 2026, one new agent). Fixed: a file named `cand[1].jsonl` was read as a wildcard, so another file could be
+graded and pass; search counts are now in `data/7b/`; the first vLLM job and two datasets are pinned to the versions used. Now documented:
+674 tool-call questions share their function list with another question.

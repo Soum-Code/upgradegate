@@ -2,7 +2,7 @@
  "timeout_s": 21600,
  "install": [
   [
-   "vllm"
+   "vllm==0.35.0"
   ]
  ],
  "setups": [

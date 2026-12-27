@@ -61,13 +61,13 @@ Each setup ran five times. The 16-bit baseline got 54.8% right.
   version broke 15 and fixed 19. Restarting the unchanged baseline broke 2 and fixed 2.
 - **Every setup searched about twice per question,** so searching less does not explain the losses.
 
-Share of conversations and share answered correctly, by number of searches (all five runs):
+Share of conversations and share answered correctly, by number of searches (all five runs; each row of the agent files in `data/7b/` has its `searches`):
 
 | Searches | 16-bit | 8-bit | 4-bit | Penalty 1.05 |
 |---|---:|---:|---:|---:|
-| 1 | 21%, 59% right | 22%, 59% right | 21%, 58% right | 21%, 59% right |
+| 1 | 21%, 59% right | 21%, 59% right | 21%, 58% right | 21%, 59% right |
 | 2 | 68%, 56% right | 68%, 57% right | 69%, 53% right | 68%, 55% right |
-| 3 or more | 11%, 36% right | 11%, 32% right | 10%, 41% right | 11%, 31% right |
+| 3 or more | 11%, 36% right | 11%, 32% right | 10%, 41% right | 11%, 30% right |
 
 More searches go with fewer right answers, probably because harder questions need more. The model searched at least once every time,
 but after a single search it may partly be guessing, since each question was written to need two pages.
@@ -180,6 +180,10 @@ Sometimes. This table is a simulation with 4,000 repeats and up to 1,300 questio
 - The 8-bit and 4-bit results are for two specific published checkpoints, not for those formats in general.
 - The tool-call grader is a simplified version of the official one, so its scores are not leaderboard scores. Tool calls are
   single-turn.
+- The tool-call questions are not fully independent, which the gate assumes. 674 of the 1,500 share their list of functions with at
+  least one other question (up to 20). This made the uncertainty of the average loss up to 8% larger than assumed, so error rates
+  there are slightly higher than stated. Averaging each group into one score gave the same verdict in five of the six comparisons; 4-bit
+  weights on the 1.5B model went from UNDECIDED to FAIL. This was checked after the results were known.
 - The 7B baseline ran on two GPUs and its quantised versions on one, so those comparisons include that difference too.
 - The vLLM and Transformers runs used different PyTorch versions (2.14 and 2.11).
 - `data/` holds grades, not the answer texts. So the counts of changed texts and dropped arguments above cannot be rechecked from
